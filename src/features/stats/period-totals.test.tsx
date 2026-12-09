@@ -37,20 +37,20 @@ test("shows a negative balance with a minus sign", () => {
   expect(valueOf(en.Stats.balance)).toBe("-₴150.50");
 });
 
-test("shows the share of income spent", () => {
-  renderTotals(100_000, 50_000);
+test("shows the share of the money at hand spent, not of the period's income", () => {
+  renderTotals(0, 100_000, 300_000);
 
-  expect(screen.getByText("50% of income spent")).toBeVisible();
+  expect(screen.getByText("25% of the money at hand spent")).toBeVisible();
 });
 
-test("shows a share over 100% when expenses exceed income", () => {
-  renderTotals(10_000, 25_050);
+test("shows a share over 100% when the balance is negative", () => {
+  renderTotals(10_000, 100_000, -50_000);
 
-  expect(screen.getByText("251% of income spent")).toBeVisible();
+  expect(screen.getByText("200% of the money at hand spent")).toBeVisible();
 });
 
-test("shows no share without income", () => {
-  renderTotals(0, 25_050);
+test("shows no share without money at hand", () => {
+  renderTotals(0, 100_000, -100_000);
 
-  expect(screen.queryByText(/of income spent/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/of the money at hand spent/)).not.toBeInTheDocument();
 });

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PERIOD_EARLIER, PERIOD_LATER } from "@/shared/lib/period-transition";
 
 import {
+  clampToPeriod,
   directionTo,
   isCalendarDay,
   isCurrentPeriod,
@@ -188,5 +189,20 @@ describe("directionTo", () => {
 
   it("doesn't move to a day inside the shown period", () => {
     expect(directionTo("2026-11-03", periodOf("month", TODAY))).toBeUndefined();
+  });
+});
+
+describe("clampToPeriod", () => {
+  it("keeps a day inside the period", () => {
+    expect(clampToPeriod(TODAY, periodOf("month", TODAY))).toBe(TODAY);
+  });
+
+  it("moves a later day to the period's last day", () => {
+    expect(clampToPeriod(TODAY, periodOf("day", "2026-11-03"))).toBe("2026-11-03");
+    expect(clampToPeriod(TODAY, periodOf("month", "2026-10-07"))).toBe("2026-10-31");
+  });
+
+  it("moves an earlier day to the period's first day", () => {
+    expect(clampToPeriod(TODAY, periodOf("week", "2026-12-02"))).toBe("2026-11-30");
   });
 });

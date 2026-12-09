@@ -6,6 +6,7 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 import en from "@/i18n/messages/en.json";
 import { Toaster } from "@/shared/ui/toast";
+import { stubMatchMedia } from "@/shared/lib/test-match-media";
 
 import { AddCategoryButton } from "./add-category-button";
 
@@ -16,17 +17,7 @@ const ADD = "Add expense category";
 const SHEET = "New expense category";
 
 function stubScreen(isDesktop: boolean) {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      matches: isDesktop,
-      media: query,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
-  );
+  stubMatchMedia(() => isDesktop);
 }
 
 // The sheet loads lazily: a first import here keeps the first test from waiting on the transform

@@ -64,14 +64,19 @@ function categoryNames() {
 function renderForm(onSaved = vi.fn(), type: CategoryType = "expense") {
   render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <TransactionForm categories={CATEGORIES} type={type} today="2026-03-10" onSaved={onSaved} />
+      <TransactionForm
+        categories={CATEGORIES}
+        type={type}
+        defaultDay="2026-03-10"
+        onSaved={onSaved}
+      />
     </NextIntlClientProvider>,
   );
 
   return userEvent.setup();
 }
 
-test("a new expense is dated today, with the expense categories and no type switch", () => {
+test("a new expense has the default date, with the expense categories and no type switch", () => {
   renderForm();
 
   expect(screen.queryByRole("radio", { name: "Expense" })).not.toBeInTheDocument();
@@ -107,7 +112,7 @@ test("a type without categories links to the Categories page and sends nothing",
       <TransactionForm
         categories={CATEGORIES.filter((category) => category.type === "expense")}
         type="income"
-        today="2026-03-10"
+        defaultDay="2026-03-10"
         onSaved={vi.fn()}
       />
     </NextIntlClientProvider>,
@@ -220,10 +225,15 @@ test("a failed request shows the unknown error", async () => {
   expect(await screen.findByText(en.Transactions.errors.unknown)).toBeVisible();
 });
 
-test("a new today from the server replaces the date default", () => {
-  const ui = (today: string) => (
+test("a new default day replaces the date", () => {
+  const ui = (defaultDay: string) => (
     <NextIntlClientProvider locale="en" messages={en}>
-      <TransactionForm categories={CATEGORIES} type="expense" today={today} onSaved={vi.fn()} />
+      <TransactionForm
+        categories={CATEGORIES}
+        type="expense"
+        defaultDay={defaultDay}
+        onSaved={vi.fn()}
+      />
     </NextIntlClientProvider>
   );
   const { rerender } = render(ui("2026-03-10"));

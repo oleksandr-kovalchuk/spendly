@@ -10,8 +10,9 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { AccountPanel } from "./account-panel";
 import { AccountPopover } from "./account-popover";
 import { AccountSheet } from "./account-sheet";
-import { AddTransactionControl, AddTransactionSheetSection } from "./add-transaction-control";
+import { AddTransactionMenuControl, AddTransactionSheetSection } from "./add-transaction-control";
 import { HomeLink } from "./home-link";
+import { ListScreenAction } from "./list-screen-action";
 import { ScreenMain } from "./screen-main";
 
 type Placement = "sidebar" | "bar";
@@ -28,7 +29,6 @@ async function Account({ placement }: { placement: Placement }) {
   return <AccountPopover email={email}>{panel}</AccountPopover>;
 }
 
-// The button shows the account's email, request data
 function AccountControl({ placement }: { placement: Placement }) {
   return (
     <Suspense fallback={<Skeleton className={accountSkeletonVariants({ placement })} />}>
@@ -49,9 +49,6 @@ export async function AppShell({ children }: { children: ReactNode }) {
           <nav aria-label={t("nav")}>
             <AppNavLinks layout="sidebar" />
           </nav>
-          <div className="border-t border-sidebar-border pt-6">
-            <AddTransactionControl />
-          </div>
           <div className="mt-auto border-t border-sidebar-border pt-3">
             <AccountControl placement="sidebar" />
           </div>
@@ -66,9 +63,12 @@ export async function AppShell({ children }: { children: ReactNode }) {
               </div>
             </div>
           </header>
-          {/* pb-28 keeps the content's end above the floating bottom navigation */}
-          <ScreenMain className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-4 pb-28 outline-none lg:px-8 lg:pt-8 lg:pb-8">
+          {/* pb-28 keeps the content's end above the bottom navigation, or on desktop the Add button */}
+          <ScreenMain className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-4 pb-28 outline-none lg:px-8 lg:pt-8">
             {children}
+            <ListScreenAction>
+              <AddTransactionMenuControl placement="corner" />
+            </ListScreenAction>
           </ScreenMain>
         </div>
         {/* Nearly opaque, not a costly blur: labels keep contrast over the gradient card */}
@@ -76,7 +76,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
           aria-label={t("nav")}
           className="fixed inset-x-3 bottom-3 z-40 rounded-3xl bg-card/95 shadow-soft app-nav-anchor lg:hidden"
         >
-          <AppNavLinks layout="bar" action={<AddTransactionControl />} />
+          <AppNavLinks layout="bar" action={<AddTransactionMenuControl placement="bar" />} />
         </nav>
       </div>
       <AddTransactionSheetSection />

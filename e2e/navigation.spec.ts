@@ -134,12 +134,12 @@ test("Tab reaches every control, and the bottom navigation covers none", async (
   }
   await page.reload();
   await expect(page.getByRole("listitem").filter({ hasText: "third" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add expense" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add income" })).toBeVisible();
+  const add = page.getByRole("button", { name: "Add a transaction" });
+  await expect(add).toBeVisible();
 
-  const navTop = isPhone(page)
-    ? ((await page.getByRole("navigation").boundingBox())?.y ?? 0)
-    : Number.POSITIVE_INFINITY;
+  // Phones float the bottom navigation over the screen, desktops the Add button in its corner
+  const cover = await (isPhone(page) ? page.getByRole("navigation") : add).boundingBox();
+  if (!cover) throw new Error("The floating control has no box");
   const reached: string[] = [];
   for (;;) {
     expect(reached.length, `Tab stops: ${reached.join(", ")}`).toBeLessThan(60);
@@ -147,20 +147,24 @@ test("Tab reaches every control, and the bottom navigation covers none", async (
     const stop = await page.evaluate(() => {
       const element = document.activeElement;
       if (!element || element === document.body) return null;
-      const { top, bottom } = element.getBoundingClientRect();
+      const { top, bottom, left, right } = element.getBoundingClientRect();
       return {
         name: element.getAttribute("aria-label") ?? element.textContent?.trim() ?? "",
         isInNav: element.closest("nav") !== null,
         top,
         bottom,
+        left,
+        right,
       };
     });
     if (!stop) break;
     reached.push(stop.name);
     expect(stop.top, `${stop.name} is on screen`).toBeGreaterThanOrEqual(0);
-    if (!stop.isInNav) {
-      expect(stop.bottom, `${stop.name} stays above the bottom navigation`).toBeLessThanOrEqual(
-        navTop,
+    const isFloating = stop.isInNav || stop.name === "Add a transaction";
+    const isBelowCover = stop.right > cover.x && stop.left < cover.x + cover.width;
+    if (!isFloating && isBelowCover) {
+      expect(stop.bottom, `${stop.name} stays above the floating control`).toBeLessThanOrEqual(
+        cover.y,
       );
     }
   }
@@ -170,8 +174,7 @@ test("Tab reaches every control, and the bottom navigation covers none", async (
       "Transactions",
       "Categories",
       expect.stringContaining("Account"),
-      "Add expense",
-      "Add income",
+      "Add a transaction",
     ]),
   );
   expect(reached.filter((name) => /^Food\s?(first|second|third)/.test(name))).toHaveLength(3);

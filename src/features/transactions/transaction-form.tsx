@@ -28,13 +28,17 @@ type TransactionFormProps = {
   onSaved: (values: TransactionValues) => void;
   amountRef?: Ref<HTMLDivElement>;
 } & (
-  | { type: CategoryType; today: string; transaction?: undefined }
-  | { transaction: TransactionDto; type?: undefined; today?: undefined }
+  | { type: CategoryType; defaultDay: string; transaction?: undefined }
+  | { transaction: TransactionDto; type?: undefined; defaultDay?: undefined }
 );
 type FormError = "categoryNotFound" | "transactionNotFound" | "unknown";
-type FieldName = "amount" | "categoryId" | "date" | "note";
 
-const FIELD_NAMES = ["amount", "categoryId", "date", "note"] as const satisfies FieldName[];
+const FIELD_NAMES = [
+  "amount",
+  "categoryId",
+  "date",
+  "note",
+] as const satisfies (keyof TransactionValues)[];
 
 const typeHighlightVariants = cva(
   "rounded-lg bg-primary shadow-aurora-sm transition-transform duration-300 ease-out-soft",
@@ -44,7 +48,7 @@ const typeHighlightVariants = cva(
 export function TransactionForm(props: TransactionFormProps) {
   return (
     <TransactionFormFields
-      key={props.transaction?.id ?? `new-${props.type}-${props.today}`}
+      key={props.transaction?.id ?? `new-${props.type}-${props.defaultDay}`}
       {...props}
     />
   );
@@ -83,7 +87,7 @@ function TransactionFormFields(props: TransactionFormProps) {
           type: props.type,
           amount: "",
           categoryId: firstCategoryOf(props.type),
-          date: props.today,
+          date: props.defaultDay,
           note: "",
         },
   });

@@ -16,7 +16,7 @@ type AddTransactionSheetProps = {
   onOpenChange: (open: boolean) => void;
   finalFocus: () => HTMLElement | null;
   type: CategoryType;
-  today: string;
+  defaultDay: string;
   categories: CategoryOption[];
 };
 
@@ -25,7 +25,7 @@ export function AddTransactionSheet({
   onOpenChange,
   finalFocus,
   type,
-  today,
+  defaultDay,
   categories,
 }: AddTransactionSheetProps) {
   const t = useTranslations("Transactions");
@@ -54,7 +54,7 @@ export function AddTransactionSheet({
     >
       <TransactionForm
         type={type}
-        today={today}
+        defaultDay={defaultDay}
         categories={categories}
         onSaved={handleSaved}
         amountRef={amountRef}

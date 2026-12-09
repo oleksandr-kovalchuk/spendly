@@ -4,7 +4,7 @@ import {
   dateButton,
   expectNoViolations,
   field,
-  navAddButton,
+  addOpener,
   notifications,
   openAccountMenu,
   openAddSheet,
@@ -99,6 +99,10 @@ function total(page: Page, term: string) {
     .locator("xpath=following-sibling::dd");
 }
 
+function tile(page: Page, term: string) {
+  return page.locator("dt", { hasText: new RegExp(`^${term}$`) }).locator("xpath=..");
+}
+
 const OTHER_DAY = `${TODAY.slice(0, 8)}01`;
 const YEAR = TODAY.slice(0, 4);
 
@@ -175,7 +179,7 @@ test("Add expense opens the form over the screen without focusing the amount, an
   page,
 }, testInfo) => {
   await signUpAndIn(page, "en", testInfo);
-  const add = navAddButton(page, "en");
+  const add = addOpener(page, "en");
 
   const sheet = await openAddSheet(page, "en");
   await expect(field(page, TEXTS.en.amount)).not.toBeFocused();
@@ -187,7 +191,7 @@ test("Add expense opens the form over the screen without focusing the amount, an
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TEXTS.en.overview);
 
-  await add.click();
+  await openAddSheet(page, "en");
   await expect(field(page, TEXTS.en.amount)).toHaveValue("");
 });
 
@@ -378,6 +382,10 @@ for (const locale of ["en", "uk"] as const) {
     });
 
     await expectTotals(1000, 500);
+    await expect(tile(page, text.biggestExpense)).toContainText(
+      money(locale, 300).replace(/\s/g, " "),
+    );
+    await expect(tile(page, text.biggestExpense)).toContainText(text.food);
     await expect(legend).toHaveCount(2);
     await expect(legend.nth(0)).toContainText(text.food);
     await expect(legend.nth(0)).toContainText(money(locale, 300).replace(/\s/g, " "));
@@ -385,6 +393,27 @@ for (const locale of ["en", "uk"] as const) {
     await expect(legend.nth(1)).toContainText(text.transport);
     await expect(legend.nth(1)).toContainText(/40\s?%/);
     await expect(byCategory.locator("svg g circle")).toHaveCount(2);
+
+    const showType = async (name: string) => {
+      await byCategory
+        .locator("label")
+        .filter({ hasText: new RegExp(`^${name}$`) })
+        .click();
+      await expect(byCategory.getByRole("radio", { name, exact: true })).toBeChecked();
+    };
+    await showType(text.incomeTotal);
+    await expect(legend).toHaveCount(1);
+    await expect(legend.nth(0)).toContainText(text.salary);
+    await expect(legend.nth(0)).toContainText(/100\s?%/);
+    await expect(tile(page, text.biggestIncome)).toContainText(
+      money(locale, 1000).replace(/\s/g, " "),
+    );
+    await expect(tile(page, text.biggestIncome)).toContainText(text.salary);
+    await expect(tile(page, text.biggestExpense)).toHaveCount(0);
+    await expectNoViolations(page);
+    await showType(text.expensesTotal);
+    await expect(legend).toHaveCount(2);
+    await expect(tile(page, text.biggestExpense)).toContainText(text.food);
 
     for (const theme of ["light", "dark"] as const) {
       await pickAppTheme(page, locale, theme);
@@ -399,6 +428,10 @@ for (const locale of ["en", "uk"] as const) {
     await expect(page).not.toHaveURL(/edit=/);
     await openScreen(page, locale, "overview");
     await expectTotals(1000, 800);
+    await expect(tile(page, text.biggestExpense)).toContainText(
+      money(locale, 500).replace(/\s/g, " "),
+    );
+    await expect(tile(page, text.biggestExpense)).toContainText(text.transport);
     await expect(legend.nth(0)).toContainText(text.transport);
     await expect(legend.nth(0)).toContainText(/62[.,]5\s?%/);
     await expect(legend.nth(1)).toContainText(/37[.,]5\s?%/);
@@ -490,6 +523,22 @@ for (const locale of ["en", "uk"] as const) {
   });
 }
 
+test("a transaction added on a past day's screen stays on that day and carries its balance", async ({
+  page,
+}, testInfo) => {
+  await signUpAndIn(page, "en", testInfo);
+  await page.getByRole("button", { name: TEXTS.en.previousDay, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`\\?date=${addDays(TODAY, -1)}$`));
+
+  await addTransaction(page, "en", { amount: "40", note: "yesterday's" });
+  await expect(total(page, TEXTS.en.expensesTotal)).toHaveText(money("en", 40));
+  await expect(total(page, TEXTS.en.balance)).toHaveText(money("en", -40));
+
+  await page.getByRole("button", { name: TEXTS.en.nextDay, exact: true }).click();
+  await expect(total(page, TEXTS.en.expensesTotal)).toHaveText(money("en", 0));
+  await expect(total(page, TEXTS.en.balance)).toHaveText(money("en", -40));
+});
+
 test("a category in the chart's legend opens its transactions until the filter is removed", async ({
   page,
 }, testInfo) => {
@@ -574,7 +623,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await transitions.expectAnimation("slide-from-start");
 
     await transitions.clear();
-    await page.getByRole("button", { name: "Next day", exact: true }).click();
+    await page.getByRole("button", { name: TEXTS.en.nextDay, exact: true }).click();
     await expect(total(page, TEXTS.en.expensesTotal)).toHaveText(money("en", 12));
     await transitions.expectAnimation("slide-from-end");
   });

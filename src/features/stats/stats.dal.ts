@@ -1,9 +1,11 @@
 import "server-only";
 
 import { and, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
+import { cache } from "react";
 
-import type { DefaultCategoryKey } from "@/shared/db/app-constants";
+import type { CategoryType } from "@/shared/db/app-constants";
 import { requireUser } from "@/shared/auth/session";
+import type { CategoryName } from "@/shared/categories/category-label";
 import { categories, transactions } from "@/shared/db/app-schema";
 import { db } from "@/shared/db/client";
 
@@ -14,13 +16,16 @@ export type PeriodTotals = {
   balanceKopecks: number;
 };
 
-export type CategorySpending = {
+export type CategoryTotal = {
   categoryId: string;
-  category: { defaultKey: DefaultCategoryKey | null; name: string | null };
+  type: CategoryType;
+  category: CategoryName;
   amountKopecks: number;
 };
 
-export type DaySpending = { day: string; amountKopecks: number };
+export type DayTotal = { day: string; amountKopecks: number };
+
+export type BiggestTransaction = { amountKopecks: number; category: CategoryName };
 
 // Inclusive `YYYY-MM-DD` days
 type Range = { from: string; to: string };
@@ -55,34 +60,67 @@ export async function getPeriodTotals(range: Range): Promise<PeriodTotals> {
   return row ?? { incomeKopecks: 0, expenseKopecks: 0, balanceKopecks: 0 };
 }
 
-export async function listSpendingByCategory(range: Range): Promise<CategorySpending[]> {
+export async function listTotalsByCategory(range: Range): Promise<CategoryTotal[]> {
   const { id: userId } = await requireUser();
   const amountKopecks = sql`sum(${transactions.amountKopecks})`.mapWith(Number);
   const rows = await db
     .select({
       categoryId: categories.id,
+      type: categories.type,
       defaultKey: categories.defaultKey,
       name: categories.name,
       amountKopecks,
     })
     .from(transactions)
     .innerJoin(categories, eq(transactions.categoryId, categories.id))
-    .where(and(inRange(userId, range), eq(categories.type, "expense")))
+    .where(inRange(userId, range))
     .groupBy(categories.id)
     .orderBy(desc(amountKopecks), categories.id);
 
   return rows.map(({ defaultKey, name, ...row }) => ({ ...row, category: { defaultKey, name } }));
 }
 
-export async function listSpendingByDay(range: Range): Promise<DaySpending[]> {
-  const { id: userId } = await requireUser();
-  const amountKopecks = sql`sum(${transactions.amountKopecks})`.mapWith(Number);
+// `cache` compares arguments by identity, so the range is passed as strings
+const totalsByDay = cache(
+  async (from: string, to: string, type: CategoryType): Promise<DayTotal[]> => {
+    const { id: userId } = await requireUser();
+    const amountKopecks = sql`sum(${transactions.amountKopecks})`.mapWith(Number);
 
-  return db
-    .select({ day: transactions.occurredOn, amountKopecks })
+    return db
+      .select({ day: transactions.occurredOn, amountKopecks })
+      .from(transactions)
+      .innerJoin(categories, eq(transactions.categoryId, categories.id))
+      .where(and(inRange(userId, { from, to }), eq(categories.type, type)))
+      .groupBy(transactions.occurredOn)
+      .orderBy(transactions.occurredOn);
+  },
+);
+
+export function listTotalsByDay(range: Range, type: CategoryType) {
+  return totalsByDay(range.from, range.to, type);
+}
+
+export async function findBiggestTransaction(
+  range: Range,
+  type: CategoryType,
+): Promise<BiggestTransaction | undefined> {
+  const { id: userId } = await requireUser();
+  const [row] = await db
+    .select({
+      amountKopecks: transactions.amountKopecks,
+      defaultKey: categories.defaultKey,
+      name: categories.name,
+    })
     .from(transactions)
     .innerJoin(categories, eq(transactions.categoryId, categories.id))
-    .where(and(inRange(userId, range), eq(categories.type, "expense")))
-    .groupBy(transactions.occurredOn)
-    .orderBy(transactions.occurredOn);
+    .where(and(inRange(userId, range), eq(categories.type, type)))
+    .orderBy(desc(transactions.amountKopecks), desc(transactions.occurredOn), desc(transactions.id))
+    .limit(1);
+
+  return (
+    row && {
+      amountKopecks: row.amountKopecks,
+      category: { defaultKey: row.defaultKey, name: row.name },
+    }
+  );
 }
