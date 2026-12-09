@@ -1,6 +1,6 @@
 # 0008: Initial JS budget of 300 KB per route
 
-Status: accepted (the board chose it on AIR-67); supersedes [0006](0006-routes-over-the-initial-js-budget.md)
+Status: superseded by [0012](0012-initial-js-budget-of-350-kb.md); chosen by the board on AIR-67, superseded [0006](0006-routes-over-the-initial-js-budget.md)
 
 ## Decision
 
