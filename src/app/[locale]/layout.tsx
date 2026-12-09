@@ -68,7 +68,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
         geistSans.variable,
         geistMono.variable,
         unbounded.variable,
-        "h-full antialiased max-lg:scroll-pb-24",
+        // Focus stays above the bottom navigation, or on desktop the floating Add button
+        "h-full scroll-pb-24 antialiased",
       )}
       suppressHydrationWarning
     >

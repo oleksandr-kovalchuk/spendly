@@ -2,8 +2,9 @@ import "server-only";
 
 import { and, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
 
-import type { DefaultCategoryKey } from "@/shared/db/app-constants";
+import type { CategoryType } from "@/shared/db/app-constants";
 import { requireUser } from "@/shared/auth/session";
+import type { CategoryName } from "@/shared/categories/category-label";
 import { categories, transactions } from "@/shared/db/app-schema";
 import { db } from "@/shared/db/client";
 
@@ -14,13 +15,16 @@ export type PeriodTotals = {
   balanceKopecks: number;
 };
 
-export type CategorySpending = {
+export type CategoryTotal = {
   categoryId: string;
-  category: { defaultKey: DefaultCategoryKey | null; name: string | null };
+  type: CategoryType;
+  category: CategoryName;
   amountKopecks: number;
 };
 
 export type DaySpending = { day: string; amountKopecks: number };
+
+export type BiggestExpense = { amountKopecks: number; category: CategoryName };
 
 // Inclusive `YYYY-MM-DD` days
 type Range = { from: string; to: string };
@@ -55,19 +59,20 @@ export async function getPeriodTotals(range: Range): Promise<PeriodTotals> {
   return row ?? { incomeKopecks: 0, expenseKopecks: 0, balanceKopecks: 0 };
 }
 
-export async function listSpendingByCategory(range: Range): Promise<CategorySpending[]> {
+export async function listTotalsByCategory(range: Range): Promise<CategoryTotal[]> {
   const { id: userId } = await requireUser();
   const amountKopecks = sql`sum(${transactions.amountKopecks})`.mapWith(Number);
   const rows = await db
     .select({
       categoryId: categories.id,
+      type: categories.type,
       defaultKey: categories.defaultKey,
       name: categories.name,
       amountKopecks,
     })
     .from(transactions)
     .innerJoin(categories, eq(transactions.categoryId, categories.id))
-    .where(and(inRange(userId, range), eq(categories.type, "expense")))
+    .where(inRange(userId, range))
     .groupBy(categories.id)
     .orderBy(desc(amountKopecks), categories.id);
 
@@ -85,4 +90,27 @@ export async function listSpendingByDay(range: Range): Promise<DaySpending[]> {
     .where(and(inRange(userId, range), eq(categories.type, "expense")))
     .groupBy(transactions.occurredOn)
     .orderBy(transactions.occurredOn);
+}
+
+export async function findBiggestExpense(range: Range): Promise<BiggestExpense | undefined> {
+  const { id: userId } = await requireUser();
+  const [row] = await db
+    .select({
+      amountKopecks: transactions.amountKopecks,
+      defaultKey: categories.defaultKey,
+      name: categories.name,
+    })
+    .from(transactions)
+    .innerJoin(categories, eq(transactions.categoryId, categories.id))
+    .where(and(inRange(userId, range), eq(categories.type, "expense")))
+    // Of equal amounts, the latest
+    .orderBy(desc(transactions.amountKopecks), desc(transactions.occurredOn), desc(transactions.id))
+    .limit(1);
+
+  return (
+    row && {
+      amountKopecks: row.amountKopecks,
+      category: { defaultKey: row.defaultKey, name: row.name },
+    }
+  );
 }

@@ -103,6 +103,12 @@ export function isCurrentPeriod(period: Period, today: string) {
   return period.from <= today && today <= period.to;
 }
 
+export function clampToPeriod(day: string, period: Period) {
+  if (day < period.from) return period.from;
+  if (day > period.to) return period.to;
+  return day;
+}
+
 // The URL keeps neither default: the day type and a date in the current period
 export function toPeriodSearch(period: Period, today: string): PeriodSearch {
   return {

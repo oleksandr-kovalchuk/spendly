@@ -6,6 +6,7 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 import en from "@/i18n/messages/en.json";
 import { Toaster } from "@/shared/ui/toast";
+import { stubMatchMedia } from "@/shared/lib/test-match-media";
 
 import { AddTransactionButton } from "./add-transaction-button";
 import { AddTransactionProvider } from "./add-transaction-provider";
@@ -34,17 +35,7 @@ const CATEGORIES: CategoryOption[] = [
 ];
 
 function stubScreen(isDesktop: boolean) {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      matches: isDesktop,
-      media: query,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
-  );
+  stubMatchMedia(() => isDesktop);
 }
 
 // The sheet loads lazily: a first import here keeps the first test from waiting on the transform
@@ -68,7 +59,7 @@ function Screen({ hasButton = true }: { hasButton?: boolean }) {
             </>
           ) : null}
         </main>
-        <AddTransactionSheetHost today="2026-03-10" categories={CATEGORIES} />
+        <AddTransactionSheetHost defaultDay="2026-03-10" categories={CATEGORIES} />
       </AddTransactionProvider>
       <Toaster regionLabel="Notifications" closeLabel="Close notification" />
     </NextIntlClientProvider>

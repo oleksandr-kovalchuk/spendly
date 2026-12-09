@@ -81,6 +81,9 @@ for (const locale of ["en", "uk"] as const) {
     await expect(expenses.getByRole("button", { name: `${text.rename} Groceries` })).toBeFocused();
     await expect(expenses.getByRole("listitem").filter({ hasText: text.food })).toHaveCount(0);
 
+    // Desktop has the Add button on Overview and Transactions only
+    await page.getByRole("link", { name: text.transactions, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/${locale}/transactions$`));
     const addSheet = await openAddSheet(page, locale);
     const picker = addSheet.getByRole("radiogroup", { name: text.category, exact: true });
     await expect(picker.getByRole("radio", { name: "Coffee", exact: true })).toHaveCount(1);
@@ -88,9 +91,6 @@ for (const locale of ["en", "uk"] as const) {
     await expect(picker.getByRole("radio", { name: text.food, exact: true })).toHaveCount(0);
     await page.keyboard.press("Escape");
     await expect(addSheet).toHaveCount(0);
-
-    await page.getByRole("link", { name: text.transactions, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/${locale}/transactions$`));
     await expect(page.getByRole("listitem").filter({ hasText: "Groceries" })).toBeVisible();
   });
 }
@@ -136,11 +136,15 @@ test("an own category gets an icon, and deleting a category moves its transactio
   await page.keyboard.press("Escape");
   await expect(editSheet).toHaveCount(0);
 
+  await page.getByRole("link", { name: text.transactions, exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/transactions$/);
   const sheet = await openAddSheet(page, "en");
   await field(page, text.amount).fill("42");
   await pickCategory(sheet, "Latte");
   await sheet.getByRole("button", { name: text.add, exact: true }).click();
   await expect(sheet).toHaveCount(0);
+  await page.getByRole("link", { name: text.categories, exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/categories$/);
 
   await expenses.getByRole("button", { name: "Delete Latte" }).click();
   const dialog = page.getByRole("alertdialog", { name: "Delete “Latte”?" });

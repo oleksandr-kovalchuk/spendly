@@ -145,3 +145,26 @@ test("the signed-in main page fits a small screen", async ({ page }, testInfo) =
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("the account panel cuts a long email short with an ellipsis, inside the panel", async ({
+  page,
+}, testInfo) => {
+  const email = await signUpAndIn(page, "en", testInfo);
+  const panel = await openAccountMenu(page, "en");
+  const shown = panel.getByText(email, { exact: true });
+  await expect(shown).toBeVisible();
+
+  const panelBox = await panel.boundingBox();
+  const emailBox = await shown.boundingBox();
+  if (!panelBox || !emailBox) throw new Error("The panel or its email has no box");
+  expect(emailBox.x + emailBox.width).toBeLessThanOrEqual(panelBox.x + panelBox.width);
+  expect(emailBox.height).toBeLessThan(2 * 20);
+  expect(
+    await shown.evaluate(
+      (element) =>
+        getComputedStyle(element).textOverflow === "ellipsis" &&
+        element.scrollWidth > element.clientWidth,
+    ),
+  ).toBe(true);
+  await expect(shown).toHaveAttribute("title", email);
+});

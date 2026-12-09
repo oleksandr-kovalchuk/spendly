@@ -151,6 +151,8 @@ export const categorySwatchVariants = cva("", {
       cat6: "bg-cat-6",
       cat7: "bg-cat-7",
       cat8: "bg-cat-8",
+      // The chart's slice for the smaller categories grouped together
+      rest: "bg-muted-foreground",
     },
   },
 });
@@ -166,6 +168,7 @@ export const categoryStrokeVariants = cva("", {
       cat6: "stroke-cat-6",
       cat7: "stroke-cat-7",
       cat8: "stroke-cat-8",
+      rest: "stroke-muted-foreground",
     },
   },
 });

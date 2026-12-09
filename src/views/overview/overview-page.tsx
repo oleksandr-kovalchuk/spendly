@@ -8,10 +8,13 @@ import { PeriodSwipeArea } from "@/features/periods/period-swipe-area";
 import { PeriodStats } from "@/features/stats/period-stats";
 import { daysOf } from "@/features/stats/calendar-days";
 import { SpendingCalendar } from "@/features/stats/spending-calendar";
+import { SpendingTrend } from "@/features/stats/spending-trend";
 import {
+  findBiggestExpense,
   getPeriodTotals,
-  listSpendingByCategory,
   listSpendingByDay,
+  listTotalsByCategory,
+  type CategoryTotal,
 } from "@/features/stats/stats.dal";
 import { StatsBoundary } from "@/features/stats/stats-boundary";
 import { LatestTransactions } from "@/features/transactions/latest-transactions";
@@ -35,6 +38,8 @@ import {
   type ScreenSearchParams,
 } from "@/views/app-shell/screen-data";
 
+import { comparisonOf, spendingBarsOf, spendingComparisonOf, trendScopeOf } from "./spending-trend";
+
 const LATEST_COUNT = 5;
 
 async function PeriodSection() {
@@ -46,22 +51,49 @@ async function PeriodStatsSection({ searchParams }: { searchParams: ScreenSearch
     getShownPeriod(searchParams),
     getTranslations("Categories"),
   ]);
-  const [totals, spending] = await Promise.all([
+  const scope = trendScopeOf(period);
+  const comparison = comparisonOf(scope, today);
+  const [totals, categoryTotals, spending, previousSpending, biggest] = await Promise.all([
     getPeriodTotals(period),
-    listSpendingByCategory(period),
+    listTotalsByCategory(period),
+    listSpendingByDay(scope),
+    comparison ? listSpendingByDay(comparison.previous) : [],
+    findBiggestExpense(scope),
   ]);
-
-  return (
-    <PeriodStats
-      totals={totals}
-      spending={spending.map((item) => ({
+  const itemsOf = (type: CategoryTotal["type"]) =>
+    categoryTotals
+      .filter((item) => item.type === type)
+      .map((item) => ({
         id: item.categoryId,
         label: categoryLabel(item.category, tCategories),
         amountKopecks: item.amountKopecks,
         color: categoryColor({ id: item.categoryId, defaultKey: item.category.defaultKey }),
         transactionsQuery: { ...toPeriodQuery(period, today), category: item.categoryId },
-      }))}
+      }));
+  const spendingComparison =
+    comparison && spendingComparisonOf(comparison, spending, previousSpending);
+  // Nothing spent now or before leaves the card to the totals
+  const hasTrend = spending.length > 0 || spendingComparison !== undefined;
+  const trend = hasTrend ? (
+    <SpendingTrend
+      scope={scope.type === "year" ? "year" : "month"}
+      bars={spendingBarsOf(scope, period, spending)}
+      comparison={spendingComparison}
+      biggest={
+        biggest && {
+          amountKopecks: biggest.amountKopecks,
+          label: categoryLabel(biggest.category, tCategories),
+        }
+      }
+    />
+  ) : undefined;
+
+  return (
+    <PeriodStats
+      totals={totals}
+      breakdown={{ expense: itemsOf("expense"), income: itemsOf("income") }}
       emptyAction={<AddTransactionControl />}
+      trend={trend}
     />
   );
 }
@@ -125,8 +157,8 @@ function StatsSkeleton() {
   return (
     <div className="@container">
       <div className="grid gap-4 @3xl:grid-cols-12">
-        <Skeleton className="h-64 rounded-3xl @3xl:col-span-6 @3xl:h-72" />
-        <Skeleton className="h-56 rounded-2xl @3xl:col-span-6 @3xl:h-72" />
+        <Skeleton className="h-120 rounded-3xl @3xl:col-span-6 @3xl:h-136" />
+        <Skeleton className="h-56 rounded-2xl @3xl:col-span-6 @3xl:h-136" />
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 import en from "@/i18n/messages/en.json";
 import { Toaster } from "@/shared/ui/toast";
+import { stubMatchMedia } from "@/shared/lib/test-match-media";
 
 import { CategoryItem } from "./category-item";
 
@@ -36,17 +37,7 @@ beforeAll(async () => {
 beforeEach(() => {
   updateCategory.mockReset();
   deleteCategory.mockReset();
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      matches: true,
-      media: query,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
-  );
+  stubMatchMedia(() => true);
 });
 
 // The edit form opens in a sheet named by the button that opened it

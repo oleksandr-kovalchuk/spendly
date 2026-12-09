@@ -11,10 +11,10 @@ const AddTransactionSheet = dynamic(
   { ssr: false },
 );
 
-type AddTransactionSheetHostProps = { today: string; categories: CategoryOption[] };
+type AddTransactionSheetHostProps = { defaultDay: string; categories: CategoryOption[] };
 
 // Focus returns to the opener; if it's gone, to <main>, or the sheet would focus its first control
-export function AddTransactionSheetHost({ today, categories }: AddTransactionSheetHostProps) {
+export function AddTransactionSheetHost({ defaultDay, categories }: AddTransactionSheetHostProps) {
   const { isOpen, opener, onOpenChange } = useAddTransaction();
 
   function handleFinalFocus() {
@@ -31,7 +31,7 @@ export function AddTransactionSheetHost({ today, categories }: AddTransactionShe
       onOpenChange={onOpenChange}
       finalFocus={handleFinalFocus}
       type={opener.type}
-      today={today}
+      defaultDay={defaultDay}
       categories={categories}
     />
   );

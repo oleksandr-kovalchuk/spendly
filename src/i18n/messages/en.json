@@ -286,7 +286,8 @@
       },
       "add": {
         "expense": "Add expense",
-        "income": "Add income"
+        "income": "Add income",
+        "menu": "Add a transaction"
       },
       "type": "Type",
       "expense": "Expense",
@@ -355,8 +356,16 @@
     "income": "Income",
     "expenses": "Expenses",
     "balance": "Balance",
-    "byCategory": "Spending by category",
+    "byCategory": "By category",
     "noExpenses": "No expenses in this period.",
+    "noIncome": "No income in this period.",
+    "breakdownType": "Show by category",
+    "others": "Other categories",
+    "showAll": "Show all ({count})",
+    "list": {
+      "expense": "Expenses by category",
+      "income": "Income by category"
+    },
     "loadFailed": "We could not load the summary.",
     "retry": "Try again",
     "legend": {
@@ -365,6 +374,19 @@
       "share": "Share"
     },
     "spentShare": "{share} of income spent",
+    "trend": {
+      "compare": {
+        "month": "Compared with last month",
+        "year": "Compared with last year"
+      },
+      "samePeriod": "same days then: {amount}",
+      "previous": "then: {amount}",
+      "noComparison": "nothing to compare with",
+      "biggest": {
+        "month": "Biggest expense of the month",
+        "year": "Biggest expense of the year"
+      }
+    },
     "calendar": {
       "heading": "Spending by day",
       "day": "{date}: {amount}",

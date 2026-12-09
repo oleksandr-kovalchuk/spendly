@@ -16,10 +16,13 @@ export async function AccountPanel({ email }: { email: string }) {
   const [t, locale] = await Promise.all([getTranslations("Header"), getLocale()]);
 
   return (
-    <div className="grid justify-items-start gap-1">
+    // One column as wide as the panel: an auto column would grow to the email and push it out
+    <div className="grid grid-cols-1 justify-items-start gap-1">
       <div className="flex max-w-full items-center gap-3 p-2">
         <AccountAvatar email={email} size="lg" />
-        <p className="min-w-0 truncate font-medium">{email}</p>
+        <p title={email} className="min-w-0 truncate font-medium">
+          {email}
+        </p>
       </div>
       <Separator />
       <Link

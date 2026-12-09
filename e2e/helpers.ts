@@ -33,6 +33,7 @@ export const TEXTS = {
     note: "Note (optional)",
     add: "Add",
     addButton: { expense: "Add expense", income: "Add income" },
+    addMenu: "Add a transaction",
     addSheet: { expense: "New expense", income: "New income" },
     empty: "No transactions in this period.",
     amountRequired: "Enter an amount.",
@@ -51,11 +52,13 @@ export const TEXTS = {
     nextWeek: "Next week",
     thisWeek: "This week",
     previousDay: "Previous day",
+    nextDay: "Next day",
     month: "Month",
     incomeTotal: "Income",
     expensesTotal: "Expenses",
     balance: "Balance",
-    byCategory: "Spending by category",
+    byCategory: "By category",
+    biggestExpense: "Biggest expense of the month",
     spendingByDay: "Spending by day",
     noExpenses: "No expenses in this period.",
     theme: "Theme",
@@ -109,6 +112,7 @@ export const TEXTS = {
     note: "Примітка (необов'язково)",
     add: "Додати",
     addButton: { expense: "Додати витрату", income: "Додати дохід" },
+    addMenu: "Додати транзакцію",
     addSheet: { expense: "Нова витрата", income: "Новий дохід" },
     empty: "У цьому періоді немає транзакцій.",
     amountRequired: "Введіть суму.",
@@ -127,11 +131,13 @@ export const TEXTS = {
     nextWeek: "Наступний тиждень",
     thisWeek: "Цей тиждень",
     previousDay: "Попередній день",
+    nextDay: "Наступний день",
     month: "Місяць",
     incomeTotal: "Дохід",
     expensesTotal: "Витрати",
     balance: "Баланс",
-    byCategory: "Витрати за категоріями",
+    byCategory: "За категоріями",
+    biggestExpense: "Найбільша витрата місяця",
     spendingByDay: "Витрати по днях",
     noExpenses: "У цьому періоді немає витрат.",
     theme: "Тема",
@@ -285,10 +291,18 @@ export async function openAccountMenu(page: Page, locale: Locale) {
 
 type TransactionType = keyof (typeof TEXTS)[Locale]["addButton"];
 
-export function navAddButton(page: Page, locale: Locale, type: TransactionType = "expense") {
-  return page
-    .locator("header, nav")
-    .getByRole("button", { name: TEXTS[locale].addButton[type], exact: true });
+// In the bottom navigation on phones, in the corner of Overview and Transactions on desktop:
+// one shows at a time
+export function addOpener(page: Page, locale: Locale) {
+  return page.getByRole("button", { name: TEXTS[locale].addMenu, exact: true });
+}
+
+async function clickAdd(page: Page, locale: Locale, type: TransactionType, button?: Locator) {
+  if (button) return button.click({ timeout: 1000 });
+
+  const item = page.getByRole("menuitem", { name: TEXTS[locale].addButton[type], exact: true });
+  if (!(await item.isVisible())) await addOpener(page, locale).click({ timeout: 1000 });
+  return item.click({ timeout: 1000 });
 }
 
 // Retries a click lost before hydration
@@ -298,9 +312,8 @@ export async function openAddSheet(
   { type = "expense", button }: { type?: TransactionType; button?: Locator } = {},
 ) {
   const sheet = page.getByRole("dialog", { name: TEXTS[locale].addSheet[type] });
-  const opener = button ?? navAddButton(page, locale, type);
   await expect(async () => {
-    if (!(await sheet.isVisible())) await opener.click({ timeout: 1000 });
+    if (!(await sheet.isVisible())) await clickAdd(page, locale, type, button);
     await expect(sheet).toBeVisible({ timeout: 1000 });
   }).toPass();
 

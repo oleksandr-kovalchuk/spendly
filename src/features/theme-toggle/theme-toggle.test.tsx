@@ -3,25 +3,16 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { ThemeProvider } from "next-themes";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, test } from "vitest";
 
 import en from "@/i18n/messages/en.json";
 import uk from "@/i18n/messages/uk.json";
+import { stubMatchMedia } from "@/shared/lib/test-match-media";
 
 import { ThemeToggle } from "./theme-toggle";
 
 function stubDeviceTheme(isDark: boolean) {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn((query: string) => ({
-      matches: isDark && query === "(prefers-color-scheme: dark)",
-      media: query,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
-  );
+  stubMatchMedia((query) => isDark && query === "(prefers-color-scheme: dark)");
 }
 
 beforeEach(() => {
