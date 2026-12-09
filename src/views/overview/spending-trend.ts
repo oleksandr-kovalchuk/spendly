@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { stepPeriod, type Period } from "@/features/periods/period";
 import { daysOf } from "@/features/stats/calendar-days";
 import type { SpendingTrend } from "@/features/stats/spending-trend";
-import type { DaySpending } from "@/features/stats/stats.dal";
+import type { DayTotal } from "@/features/stats/stats.dal";
 import { monthOf } from "@/shared/lib/time-zone";
 
 type Range = Pick<Period, "from" | "to">;
@@ -41,7 +41,7 @@ export function changeShareOf(currentKopecks: number, previousKopecks: number) {
   return previousKopecks === 0 ? undefined : currentKopecks / previousKopecks - 1;
 }
 
-export function spendingIn(spending: DaySpending[], range: Range) {
+export function spendingIn(spending: DayTotal[], range: Range) {
   return spending
     .filter(({ day }) => range.from <= day && day <= range.to)
     .reduce((sum, { amountKopecks }) => sum + amountKopecks, 0);
@@ -49,8 +49,8 @@ export function spendingIn(spending: DaySpending[], range: Range) {
 
 export function spendingComparisonOf(
   comparison: Comparison,
-  spending: DaySpending[],
-  previousSpending: DaySpending[],
+  spending: DayTotal[],
+  previousSpending: DayTotal[],
 ) {
   const currentKopecks = spendingIn(spending, comparison.current);
   const previousKopecks = spendingIn(previousSpending, comparison.previous);
@@ -63,7 +63,7 @@ export function spendingComparisonOf(
   };
 }
 
-export function spendingBarsOf(scope: Period, shown: Range, spending: DaySpending[]) {
+export function spendingBarsOf(scope: Period, shown: Range, spending: DayTotal[]) {
   const amounts = new Map(spending.map(({ day, amountKopecks }) => [day, amountKopecks]));
   const keyOf = (day: string) => (scope.type === "year" ? day.slice(0, MONTH_KEY_LENGTH) : day);
   const bars = new Map<string, SpendingBar>();

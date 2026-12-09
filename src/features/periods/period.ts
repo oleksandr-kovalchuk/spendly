@@ -7,6 +7,8 @@ export type PeriodType = (typeof PERIOD_TYPES)[number];
 const DEFAULT_PERIOD_TYPE: PeriodType = "day";
 const DAYS_PER_WEEK = 7;
 const MONDAY = 1;
+const JANUARY = 0;
+const DECEMBER = 11;
 const MIN_YEAR = 1;
 const MAX_YEAR = 9999;
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -62,7 +64,11 @@ export function periodOf(type: PeriodType, day: string): Period {
     case "month":
       return { type, ...monthOf(day) };
     case "year":
-      return { type, from: toDay(toDate(year, 0, 1)), to: toDay(toDate(year, 11, 31)) };
+      return {
+        type,
+        from: toDay(toDate(year, JANUARY, 1)),
+        to: toDay(toDate(year, DECEMBER, 31)),
+      };
     default:
       throw new Error("Unhandled period type", { cause: type satisfies never });
   }
@@ -81,7 +87,6 @@ function single(value: RawValue) {
   return typeof value === "string" ? value : undefined;
 }
 
-// A missing type is a day and a missing date is today; anything invalid is today
 export function parsePeriod(search: { period?: RawValue; date?: RawValue }, today: string): Period {
   const fallback = periodOf(DEFAULT_PERIOD_TYPE, today);
   const rawType = search.period ?? DEFAULT_PERIOD_TYPE;

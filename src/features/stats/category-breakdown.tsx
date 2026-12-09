@@ -3,12 +3,13 @@
 import { cva } from "class-variance-authority";
 import { ChartBarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { CATEGORY_TYPES, type CategoryType } from "@/shared/db/app-constants";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/ui/empty";
 
+import { useBreakdownType } from "./breakdown-type-context";
 import { SpendingBreakdown } from "./spending-breakdown";
 import type { SpendingItem } from "./spending-item";
 
@@ -30,7 +31,7 @@ export function CategoryBreakdown({ breakdown, emptyAction, className }: Categor
   const t = useTranslations("Stats");
   const headingId = useId();
   const switchName = useId();
-  const [type, setType] = useState<CategoryType>("expense");
+  const { type, onTypeChange } = useBreakdownType();
   const items = breakdown[type];
 
   return (
@@ -57,7 +58,7 @@ export function CategoryBreakdown({ breakdown, emptyAction, className }: Categor
                       name={switchName}
                       value={value}
                       checked={type === value}
-                      onChange={() => setType(value)}
+                      onChange={() => onTypeChange(value)}
                       className="sr-only"
                     />
                     {t(TYPE_LABEL_KEYS[value])}

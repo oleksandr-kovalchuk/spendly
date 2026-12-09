@@ -29,7 +29,6 @@ async function Account({ placement }: { placement: Placement }) {
   return <AccountPopover email={email}>{panel}</AccountPopover>;
 }
 
-// The button shows the account's email, request data
 function AccountControl({ placement }: { placement: Placement }) {
   return (
     <Suspense fallback={<Skeleton className={accountSkeletonVariants({ placement })} />}>

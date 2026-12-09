@@ -6,10 +6,10 @@ import { transactions } from "@/shared/db/app-schema";
 import { db } from "@/shared/db/client";
 
 import {
-  findBiggestExpense,
+  findBiggestTransaction,
   getPeriodTotals,
-  listSpendingByDay,
   listTotalsByCategory,
+  listTotalsByDay,
 } from "./stats.dal";
 
 const { requestHeaders } = vi.hoisted(() => ({ requestHeaders: { current: new Headers() } }));
@@ -164,7 +164,7 @@ describe("totals by category", () => {
   });
 });
 
-describe("spending by day", () => {
+describe("totals by day", () => {
   test("sums each day's expenses, earliest first, without income or empty days", async () => {
     const { food, transport, salary, add } = await setup();
     await add(food.id, 300, "2026-03-12");
@@ -172,7 +172,7 @@ describe("spending by day", () => {
     await add(food.id, 100, "2026-03-02");
     await add(salary.id, 100_000, "2026-03-05");
 
-    expect(await listSpendingByDay(MONTH)).toEqual([
+    expect(await listTotalsByDay(MONTH, "expense")).toEqual([
       { day: "2026-03-02", amountKopecks: 100 },
       { day: "2026-03-12", amountKopecks: 500 },
     ]);
@@ -186,18 +186,31 @@ describe("spending by day", () => {
     await other.add(other.food.id, 5_000, "2026-03-31");
     signIn();
 
-    expect(await listSpendingByDay(MONTH)).toEqual([{ day: "2026-03-31", amountKopecks: 100 }]);
+    expect(await listTotalsByDay(MONTH, "expense")).toEqual([
+      { day: "2026-03-31", amountKopecks: 100 },
+    ]);
+  });
+
+  test("sums each day's income without expenses", async () => {
+    const { food, salary, add } = await setup();
+    await add(salary.id, 100_000, "2026-03-05");
+    await add(salary.id, 20_000, "2026-03-05");
+    await add(food.id, 300, "2026-03-05");
+
+    expect(await listTotalsByDay(MONTH, "income")).toEqual([
+      { day: "2026-03-05", amountKopecks: 120_000 },
+    ]);
   });
 });
 
-describe("biggest expense", () => {
+describe("biggest transaction", () => {
   test("is the largest expense with its category, not income", async () => {
     const { food, transport, salary, add } = await setup();
     await add(food.id, 300);
     await add(transport.id, 500);
     await add(salary.id, 100_000);
 
-    expect(await findBiggestExpense(MONTH)).toEqual({
+    expect(await findBiggestTransaction(MONTH, "expense")).toEqual({
       amountKopecks: 500,
       category: { defaultKey: "transport", name: null },
     });
@@ -211,15 +224,27 @@ describe("biggest expense", () => {
     await other.add(other.food.id, 5_000, "2026-03-31");
     signIn();
 
-    expect(await findBiggestExpense(MONTH)).toEqual(
+    expect(await findBiggestTransaction(MONTH, "expense")).toEqual(
       expect.objectContaining({ amountKopecks: 100 }),
     );
+  });
+
+  test("is the largest income with its category, not an expense", async () => {
+    const { food, salary, add } = await setup();
+    await add(salary.id, 20_000);
+    await add(salary.id, 100_000);
+    await add(food.id, 500_000);
+
+    expect(await findBiggestTransaction(MONTH, "income")).toEqual({
+      amountKopecks: 100_000,
+      category: { defaultKey: "salary", name: null },
+    });
   });
 
   test("is undefined for a period without expenses", async () => {
     const { salary, add } = await setup();
     await add(salary.id, 100_000);
 
-    expect(await findBiggestExpense(MONTH)).toBeUndefined();
+    expect(await findBiggestTransaction(MONTH, "expense")).toBeUndefined();
   });
 });

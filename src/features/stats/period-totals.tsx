@@ -8,7 +8,7 @@ import { totalTarget } from "@/shared/lib/total-target";
 
 import { MoodLayer } from "./mood-layer";
 import { RollingText } from "./rolling-text";
-import { spendingMoodOf } from "./spending-mood";
+import { spendingMoodOf, spentShareOf } from "./spending-mood";
 import { TiltCard } from "./tilt-card";
 
 type PeriodTotalsProps = {
@@ -48,7 +48,7 @@ export function PeriodTotals({
 }: PeriodTotalsProps) {
   const t = useTranslations("Stats");
   const format = useFormatter();
-  const share = incomeKopecks > 0 ? expenseKopecks / incomeKopecks : undefined;
+  const share = spentShareOf(balanceKopecks, expenseKopecks);
   const totals = [
     { key: "income", type: "income", kopecks: incomeKopecks },
     { key: "expenses", type: "expense", kopecks: expenseKopecks },

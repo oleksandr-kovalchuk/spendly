@@ -405,9 +405,15 @@ for (const locale of ["en", "uk"] as const) {
     await expect(legend).toHaveCount(1);
     await expect(legend.nth(0)).toContainText(text.salary);
     await expect(legend.nth(0)).toContainText(/100\s?%/);
+    await expect(tile(page, text.biggestIncome)).toContainText(
+      money(locale, 1000).replace(/\s/g, " "),
+    );
+    await expect(tile(page, text.biggestIncome)).toContainText(text.salary);
+    await expect(tile(page, text.biggestExpense)).toHaveCount(0);
     await expectNoViolations(page);
     await showType(text.expensesTotal);
     await expect(legend).toHaveCount(2);
+    await expect(tile(page, text.biggestExpense)).toContainText(text.food);
 
     for (const theme of ["light", "dark"] as const) {
       await pickAppTheme(page, locale, theme);

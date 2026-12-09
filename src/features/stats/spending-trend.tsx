@@ -2,16 +2,18 @@ import { cva } from "class-variance-authority";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import type { CategoryType } from "@/shared/db/app-constants";
 import { hryvniasOf, MONEY_FORMAT } from "@/shared/lib/money";
 
 type SpendingTrendProps = {
+  type: CategoryType;
   scope: "month" | "year";
   bars: { key: string; amountKopecks: number; isSelected: boolean }[];
   comparison?: { changeShare: number | undefined; previousKopecks: number; isPartial: boolean };
   biggest?: { amountKopecks: number; label: string };
 };
 
-// An empty day keeps a sliver, so the bars read as a timeline
+// An empty bar keeps a sliver, so the bars read as a timeline
 const MIN_BAR_SHARE = 0.04;
 
 const barVariants = cva("flex-1 rounded-sm", {
@@ -55,7 +57,7 @@ function Tile({ label, note, isAlone, children }: TileProps) {
   );
 }
 
-export function SpendingTrend({ scope, bars, comparison, biggest }: SpendingTrendProps) {
+export function SpendingTrend({ type, scope, bars, comparison, biggest }: SpendingTrendProps) {
   const t = useTranslations("Stats.trend");
   const format = useFormatter();
   const money = (kopecks: number) => format.number(hryvniasOf(kopecks), MONEY_FORMAT);
@@ -64,7 +66,7 @@ export function SpendingTrend({ scope, bars, comparison, biggest }: SpendingTren
 
   return (
     <div className="grid gap-3">
-      {/* A picture of the trend: the tiles and the calendar give screen readers its figures */}
+      {/* A picture of the trend: screen readers get its summary from the tiles */}
       <div aria-hidden="true" className="flex h-20 items-end gap-0.5">
         {bars.map((bar) => (
           <span
@@ -88,7 +90,7 @@ export function SpendingTrend({ scope, bars, comparison, biggest }: SpendingTren
             </Tile>
           ) : null}
           {biggest ? (
-            <Tile label={t(`biggest.${scope}`)} note={biggest.label} isAlone={isAlone}>
+            <Tile label={t(`biggest.${type}.${scope}`)} note={biggest.label} isAlone={isAlone}>
               {money(biggest.amountKopecks)}
             </Tile>
           ) : null}

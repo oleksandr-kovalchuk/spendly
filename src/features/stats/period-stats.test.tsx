@@ -27,6 +27,7 @@ function renderStats(breakdown: { expense: SpendingItem[]; income: SpendingItem[
         totals={TOTALS}
         breakdown={breakdown}
         emptyAction={<button type="button">Add transaction</button>}
+        trend={{ expense: <p>Expense trend</p>, income: <p>Income trend</p> }}
       />
     </NextIntlClientProvider>,
   );
@@ -62,4 +63,16 @@ test("the income switch shows its own empty state", async () => {
 
   expect(section()).toHaveTextContent(en.Stats.noIncome);
   expect(screen.getByRole("button", { name: "Add transaction" })).toBeVisible();
+});
+
+test("the income switch shows the income trend in the totals card", async () => {
+  const user = renderStats({ expense: [], income: [SALARY] });
+
+  expect(screen.getByText("Expense trend")).toBeVisible();
+  expect(screen.queryByText("Income trend")).not.toBeInTheDocument();
+
+  await user.click(within(section()).getByRole("radio", { name: en.Stats.income }));
+
+  expect(screen.getByText("Income trend")).toBeVisible();
+  expect(screen.queryByText("Expense trend")).not.toBeInTheDocument();
 });

@@ -9,7 +9,6 @@ import type { CategoryOption } from "@/features/transactions/category-option";
 
 type AddTransactionSheetForPeriodProps = { today: string; categories: CategoryOption[] };
 
-// A new transaction lands in the period on screen: a past day added there stays on that day
 export function AddTransactionSheetForPeriod({
   today,
   categories,

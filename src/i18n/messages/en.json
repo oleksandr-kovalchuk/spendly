@@ -373,7 +373,7 @@
       "amount": "Amount",
       "share": "Share"
     },
-    "spentShare": "{share} of income spent",
+    "spentShare": "{share} of the money at hand spent",
     "trend": {
       "compare": {
         "month": "Compared with last month",
@@ -383,8 +383,14 @@
       "previous": "then: {amount}",
       "noComparison": "nothing to compare with",
       "biggest": {
-        "month": "Biggest expense of the month",
-        "year": "Biggest expense of the year"
+        "expense": {
+          "month": "Biggest expense of the month",
+          "year": "Biggest expense of the year"
+        },
+        "income": {
+          "month": "Biggest income of the month",
+          "year": "Biggest income of the year"
+        }
       }
     },
     "calendar": {

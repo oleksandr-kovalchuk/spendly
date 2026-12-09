@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { directionTo, periodOf, toPeriodQuery } from "@/features/periods/period";
+import { directionTo, periodOf, toPeriodQuery, type Period } from "@/features/periods/period";
 import { PeriodControl } from "@/features/periods/period-control";
 import { PeriodSwipeArea } from "@/features/periods/period-swipe-area";
 import { PeriodStats } from "@/features/stats/period-stats";
@@ -10,10 +10,10 @@ import { daysOf } from "@/features/stats/calendar-days";
 import { SpendingCalendar } from "@/features/stats/spending-calendar";
 import { SpendingTrend } from "@/features/stats/spending-trend";
 import {
-  findBiggestExpense,
+  findBiggestTransaction,
   getPeriodTotals,
-  listSpendingByDay,
   listTotalsByCategory,
+  listTotalsByDay,
   type CategoryTotal,
 } from "@/features/stats/stats.dal";
 import { StatsBoundary } from "@/features/stats/stats-boundary";
@@ -23,6 +23,7 @@ import { TransactionListBoundary } from "@/features/transactions/transaction-lis
 import { findTransaction, listTransactions } from "@/features/transactions/transactions.dal";
 import { categoryLabel } from "@/shared/categories/category-label";
 import { categoryColor } from "@/shared/categories/category-look";
+import type { CategoryType } from "@/shared/db/app-constants";
 import { monthOf } from "@/shared/lib/time-zone";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { PageHeading } from "@/shared/ui/page-heading";
@@ -46,19 +47,50 @@ async function PeriodSection() {
   return <PeriodControl today={await getToday()} />;
 }
 
+type TrendInput = {
+  type: CategoryType;
+  period: Period;
+  today: string;
+  tCategories: Awaited<ReturnType<typeof getTranslations<"Categories">>>;
+};
+
+async function trendOf({ type, period, today, tCategories }: TrendInput) {
+  const scope = trendScopeOf(period);
+  const comparison = comparisonOf(scope, today);
+  const [totals, previousTotals, biggest] = await Promise.all([
+    listTotalsByDay(scope, type),
+    comparison ? listTotalsByDay(comparison.previous, type) : [],
+    findBiggestTransaction(scope, type),
+  ]);
+  const change = comparison && spendingComparisonOf(comparison, totals, previousTotals);
+  if (totals.length === 0 && change === undefined) return undefined;
+
+  return (
+    <SpendingTrend
+      type={type}
+      scope={scope.type === "year" ? "year" : "month"}
+      bars={spendingBarsOf(scope, period, totals)}
+      comparison={change}
+      biggest={
+        biggest && {
+          amountKopecks: biggest.amountKopecks,
+          label: categoryLabel(biggest.category, tCategories),
+        }
+      }
+    />
+  );
+}
+
 async function PeriodStatsSection({ searchParams }: { searchParams: ScreenSearchParams }) {
   const [{ today, period }, tCategories] = await Promise.all([
     getShownPeriod(searchParams),
     getTranslations("Categories"),
   ]);
-  const scope = trendScopeOf(period);
-  const comparison = comparisonOf(scope, today);
-  const [totals, categoryTotals, spending, previousSpending, biggest] = await Promise.all([
+  const [totals, categoryTotals, expenseTrend, incomeTrend] = await Promise.all([
     getPeriodTotals(period),
     listTotalsByCategory(period),
-    listSpendingByDay(scope),
-    comparison ? listSpendingByDay(comparison.previous) : [],
-    findBiggestExpense(scope),
+    trendOf({ type: "expense", period, today, tCategories }),
+    trendOf({ type: "income", period, today, tCategories }),
   ]);
   const itemsOf = (type: CategoryTotal["type"]) =>
     categoryTotals
@@ -70,30 +102,13 @@ async function PeriodStatsSection({ searchParams }: { searchParams: ScreenSearch
         color: categoryColor({ id: item.categoryId, defaultKey: item.category.defaultKey }),
         transactionsQuery: { ...toPeriodQuery(period, today), category: item.categoryId },
       }));
-  const spendingComparison =
-    comparison && spendingComparisonOf(comparison, spending, previousSpending);
-  // Nothing spent now or before leaves the card to the totals
-  const hasTrend = spending.length > 0 || spendingComparison !== undefined;
-  const trend = hasTrend ? (
-    <SpendingTrend
-      scope={scope.type === "year" ? "year" : "month"}
-      bars={spendingBarsOf(scope, period, spending)}
-      comparison={spendingComparison}
-      biggest={
-        biggest && {
-          amountKopecks: biggest.amountKopecks,
-          label: categoryLabel(biggest.category, tCategories),
-        }
-      }
-    />
-  ) : undefined;
 
   return (
     <PeriodStats
       totals={totals}
       breakdown={{ expense: itemsOf("expense"), income: itemsOf("income") }}
       emptyAction={<AddTransactionControl />}
-      trend={trend}
+      trend={{ expense: expenseTrend, income: incomeTrend }}
     />
   );
 }
@@ -104,7 +119,7 @@ async function SpendingCalendarSection({ searchParams }: { searchParams: ScreenS
 
   const month = monthOf(period.from);
   const spending = new Map(
-    (await listSpendingByDay(month)).map(({ day, amountKopecks }) => [day, amountKopecks]),
+    (await listTotalsByDay(month, "expense")).map(({ day, amountKopecks }) => [day, amountKopecks]),
   );
   const isMarked = period.type === "day" || period.type === "week";
 

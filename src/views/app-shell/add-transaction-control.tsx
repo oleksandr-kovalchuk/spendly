@@ -13,7 +13,7 @@ const menuSkeletonVariants = cva("", {
   variants: { placement: { corner: "size-14 rounded-2xl", bar: "size-12 rounded-full" } },
 });
 
-// The form and every Add button render from one query
+// Shared by the form and every Add button: the buttons wait for it, so a tap opens a ready form
 const getAddFormData = cache(async () => {
   const [today, categories] = await Promise.all([getToday(), getCategoryOptions()]);
   return { today, categories };
@@ -39,7 +39,6 @@ async function AddTransactionSheetData() {
   return <AddTransactionSheetForPeriod today={today} categories={categories} />;
 }
 
-// The buttons wait for the form's request data, so a tap opens a ready form
 export function AddTransactionControl() {
   return (
     <div className="flex justify-center gap-2">
@@ -54,7 +53,6 @@ export function AddTransactionControl() {
   );
 }
 
-// The button waits for the form's request data, so a choice opens a ready form
 export function AddTransactionMenuControl({ placement }: { placement: MenuPlacement }) {
   return (
     <Suspense fallback={<Skeleton className={menuSkeletonVariants({ placement })} />}>
