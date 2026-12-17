@@ -30,12 +30,16 @@ const BAR_DATE = {
   year: { month: "long", year: "numeric" },
 } as const;
 
-const barVariants = cva("w-full rounded-sm transition-opacity", {
-  variants: {
-    type: { expense: "bg-aurora-expense", income: "bg-aurora-income" },
-    isSelected: { true: "", false: "opacity-65 group-hover:opacity-100" },
+// Hovered, only the bar itself is outlined, at its own height
+const barVariants = cva(
+  "w-full rounded-sm transition-[opacity,box-shadow] group-hover:ring-2 group-hover:ring-aurora-foreground",
+  {
+    variants: {
+      type: { expense: "bg-aurora-expense", income: "bg-aurora-income" },
+      isSelected: { true: "", false: "opacity-65 group-hover:opacity-100" },
+    },
   },
-});
+);
 
 const tileVariants = cva("grid content-start gap-0.5 rounded-2xl glass-on-aurora px-3 py-2.5", {
   variants: { isAlone: { true: "col-span-2", false: "" } },
@@ -91,7 +95,7 @@ export function SpendingTrend({ type, scope, bars, comparison, biggest }: Spendi
               scroll={false}
               transitionTypes={bar.direction ? [bar.direction] : undefined}
               aria-current={isMarked && bar.isSelected ? "date" : undefined}
-              className="group flex w-full items-end rounded-sm outline-none hover:bg-aurora-foreground/15 focus-visible:ring-2 focus-visible:ring-aurora-foreground"
+              className="group flex w-full items-end rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-aurora-foreground"
             >
               <span className="sr-only">
                 {t("bar", {
