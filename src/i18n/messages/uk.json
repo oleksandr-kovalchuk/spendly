@@ -382,6 +382,17 @@
       "samePeriod": "за той самий час: {amount}",
       "previous": "тоді: {amount}",
       "noComparison": "немає з чим порівняти",
+      "bar": "{date}: {amount}",
+      "bars": {
+        "expense": {
+          "month": "Витрати по днях",
+          "year": "Витрати по місяцях"
+        },
+        "income": {
+          "month": "Доходи по днях",
+          "year": "Доходи по місяцях"
+        }
+      },
       "biggest": {
         "expense": {
           "month": "Найбільша витрата місяця",

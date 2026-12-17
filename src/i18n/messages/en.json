@@ -382,6 +382,17 @@
       "samePeriod": "same days then: {amount}",
       "previous": "then: {amount}",
       "noComparison": "nothing to compare with",
+      "bar": "{date}: {amount}",
+      "bars": {
+        "expense": {
+          "month": "Expenses by day",
+          "year": "Expenses by month"
+        },
+        "income": {
+          "month": "Income by day",
+          "year": "Income by month"
+        }
+      },
       "biggest": {
         "expense": {
           "month": "Biggest expense of the month",
