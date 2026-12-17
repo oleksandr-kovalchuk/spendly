@@ -69,7 +69,7 @@ async function trendOf({ type, period, today, tCategories }: TrendInput) {
     <SpendingTrend
       type={type}
       scope={scope.type === "year" ? "year" : "month"}
-      bars={spendingBarsOf(scope, period, totals)}
+      bars={spendingBarsOf(scope, period, totals, today)}
       comparison={change}
       biggest={
         biggest && {

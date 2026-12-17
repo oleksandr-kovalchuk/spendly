@@ -607,6 +607,58 @@ test("the calendar opens on its button, shows each day's spending and opens a da
   await expect(day(OTHER_DAY)).toBeHidden();
 });
 
+function barDay(day: string) {
+  return new Intl.DateTimeFormat("en", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "long",
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+test("the trend's bars follow the breakdown's type and open their day", async ({
+  page,
+}, testInfo) => {
+  await signUpAndIn(page, "en", testInfo);
+  await addTransaction(page, "en", { amount: "300", note: "today's" });
+  await addTransaction(page, "en", { amount: "20", note: "earlier", date: OTHER_DAY });
+  await addTransaction(page, "en", {
+    amount: "1000",
+    note: "pay",
+    isIncome: true,
+    category: TEXTS.en.salary,
+  });
+  const byCategory = page.getByRole("region", { name: TEXTS.en.byCategory });
+  const bar = (list: string, date: string) =>
+    page
+      .getByRole("list", { name: list })
+      .getByRole("link", { name: new RegExp(`^${barDay(date)}:`) });
+  const showType = async (name: string) => {
+    await byCategory
+      .locator("label")
+      .filter({ hasText: new RegExp(`^${name}$`) })
+      .click();
+    await expect(byCategory.getByRole("radio", { name, exact: true })).toBeChecked();
+  };
+
+  await expect(bar("Expenses by day", TODAY)).toHaveAccessibleName(
+    `${barDay(TODAY)}: ${money("en", 300)}`,
+  );
+  await expect(bar("Expenses by day", TODAY)).toHaveAttribute("aria-current", "date");
+  await showType(TEXTS.en.incomeTotal);
+  await expect(bar("Income by day", TODAY)).toHaveAccessibleName(
+    `${barDay(TODAY)}: ${money("en", 1000)}`,
+  );
+  await expect(page.getByRole("list", { name: "Expenses by day" })).toHaveCount(0);
+  await showType(TEXTS.en.expensesTotal);
+
+  await bar("Expenses by day", OTHER_DAY).click();
+  await expect(page).toHaveURL(new RegExp(`/en\\?date=${OTHER_DAY}$`));
+  await expect(total(page, TEXTS.en.expensesTotal)).toHaveText(money("en", 20));
+  await expect(bar("Expenses by day", OTHER_DAY)).toHaveAttribute("aria-current", "date");
+  await expect(bar("Expenses by day", TODAY)).not.toHaveAttribute("aria-current");
+  await expectNoViolations(page);
+});
+
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
   test(`the arrows slide the period's content with reduced motion ${reducedMotion}`, async ({
     page,

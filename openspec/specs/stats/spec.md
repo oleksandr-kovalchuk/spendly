@@ -38,7 +38,7 @@ The Overview screen SHALL show the shown period's balance (income minus expenses
 
 ### Requirement: Spending trend
 
-The Overview's balance card SHALL show bars of each day's expenses across the month of the shown period, or of each month's across a shown year, with the shown days standing out; under them it SHALL compare that month's or year's expenses with the previous one's over the same dates, and show its biggest expense with its category. The card SHALL leave the bars and figures out while neither has expenses.
+The Overview's balance card SHALL show red bars of each day's expenses across the month of the shown period, or of each month's across a shown year, green ones of income while the breakdown shows income, with the shown days standing out; a bar SHALL open its day or month. Under them it SHALL compare that month's or year's expenses with the previous one's over the same dates, and show its biggest expense with its category, and SHALL leave both out while neither has expenses.
 
 #### Scenario: Same dates
 
@@ -60,6 +60,16 @@ The Overview's balance card SHALL show bars of each day's expenses across the mo
 
 - **WHEN** the shown period is a year
 - **THEN** a bar stands for each month, and the year compares with the last one
+
+#### Scenario: Income bars
+
+- **WHEN** the user switches the breakdown to income
+- **THEN** the bars show each day's income, in green, and the biggest income shows
+
+#### Scenario: Opening a day
+
+- **WHEN** the user presses the bar of 1 March
+- **THEN** the Overview screen shows 1 March, and its bar stands out
 
 #### Scenario: Nothing before
 

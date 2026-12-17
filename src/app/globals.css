@@ -49,6 +49,8 @@
   --color-income: var(--income);
   --color-expense: var(--expense);
   --color-aurora-foreground: var(--aurora-foreground);
+  --color-aurora-expense: var(--aurora-expense);
+  --color-aurora-income: var(--aurora-income);
   --color-aurora-pink: var(--aurora-pink);
   --color-aurora-cyan: var(--aurora-cyan);
   --color-cat-1: var(--cat-1);
@@ -138,7 +140,8 @@
 }
 
 /* Every text color here passes 4.5:1 on the surfaces it sits on, in its theme; the category colors
-   pass 3:1 on the card and on their own 15% tint. White text passes 4.5:1 on each aurora stop. */
+   pass 3:1 on the card and on their own 15% tint. White text passes 4.5:1 on each aurora stop,
+   and the aurora expense and income colors pass 3:1 on each, warm ones included. */
 :root {
   --background: oklch(0.985 0.005 285);
   --foreground: oklch(0.17 0.02 285);
@@ -186,6 +189,8 @@
   --aurora-pink: oklch(0.52 0.19 350);
   --aurora-cyan: oklch(0.47 0.12 235);
   --aurora-foreground: oklch(1 0 0);
+  --aurora-expense: oklch(0.79 0.12 29);
+  --aurora-income: oklch(0.82 0.16 150);
   --aurora-glow: oklch(0.5 0.24 293 / 0.55);
   --aurora-warm-1: oklch(0.49 0.2 350);
   --aurora-warm-2: oklch(0.5 0.2 15);

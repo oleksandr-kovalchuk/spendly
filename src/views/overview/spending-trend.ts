@@ -1,6 +1,12 @@
 import type { ComponentProps } from "react";
 
-import { stepPeriod, type Period } from "@/features/periods/period";
+import {
+  directionTo,
+  periodOf,
+  stepPeriod,
+  toPeriodQuery,
+  type Period,
+} from "@/features/periods/period";
 import { daysOf } from "@/features/stats/calendar-days";
 import type { SpendingTrend } from "@/features/stats/spending-trend";
 import type { DayTotal } from "@/features/stats/stats.dal";
@@ -63,15 +69,23 @@ export function spendingComparisonOf(
   };
 }
 
-export function spendingBarsOf(scope: Period, shown: Range, spending: DayTotal[]) {
+// A bar opens its day, or its month in a year
+export function spendingBarsOf(scope: Period, shown: Period, spending: DayTotal[], today: string) {
   const amounts = new Map(spending.map(({ day, amountKopecks }) => [day, amountKopecks]));
-  const keyOf = (day: string) => (scope.type === "year" ? day.slice(0, MONTH_KEY_LENGTH) : day);
+  const isYear = scope.type === "year";
+  const keyOf = (day: string) => (isYear ? day.slice(0, MONTH_KEY_LENGTH) : day);
   const bars = new Map<string, SpendingBar>();
   for (const day of daysOf(scope)) {
     const key = keyOf(day);
-    const bar = bars.get(key) ?? { key, amountKopecks: 0, isSelected: false };
+    const bar = bars.get(key) ?? {
+      day,
+      amountKopecks: 0,
+      isSelected: false,
+      query: toPeriodQuery(periodOf(isYear ? "month" : "day", day), today),
+      direction: directionTo(day, shown),
+    };
     bars.set(key, {
-      key,
+      ...bar,
       amountKopecks: bar.amountKopecks + (amounts.get(day) ?? 0),
       isSelected: bar.isSelected || (shown.from <= day && day <= shown.to),
     });

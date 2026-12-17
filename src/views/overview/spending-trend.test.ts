@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { periodOf } from "@/features/periods/period";
+import { PERIOD_EARLIER, PERIOD_LATER } from "@/shared/lib/period-transition";
 
 import {
   changeShareOf,
@@ -139,29 +140,68 @@ describe("spending bars", () => {
     { day: "2026-03-18", amountKopecks: 300 },
   ];
 
-  test("are one per day of a month, empty days included, and mark the shown days", () => {
+  test("are one per day of a month, empty days included, mark the shown days and open their day", () => {
     const bars = spendingBarsOf(
       periodOf("month", "2026-03-18"),
       periodOf("week", "2026-03-18"),
       spending,
+      "2026-03-18",
     );
 
     expect(bars).toHaveLength(31);
-    expect(bars[1]).toEqual({ key: "2026-03-02", amountKopecks: 100, isSelected: false });
-    expect(bars[15]).toEqual({ key: "2026-03-16", amountKopecks: 0, isSelected: true });
-    expect(bars[17]).toEqual({ key: "2026-03-18", amountKopecks: 300, isSelected: true });
-    expect(bars[22]).toEqual({ key: "2026-03-23", amountKopecks: 0, isSelected: false });
+    expect(bars[1]).toEqual({
+      day: "2026-03-02",
+      amountKopecks: 100,
+      isSelected: false,
+      query: { date: "2026-03-02" },
+      direction: PERIOD_EARLIER,
+    });
+    expect(bars[15]).toEqual({
+      day: "2026-03-16",
+      amountKopecks: 0,
+      isSelected: true,
+      query: { date: "2026-03-16" },
+      direction: undefined,
+    });
+    expect(bars[17]).toEqual({
+      day: "2026-03-18",
+      amountKopecks: 300,
+      isSelected: true,
+      query: {},
+      direction: undefined,
+    });
+    expect(bars[22]).toEqual({
+      day: "2026-03-23",
+      amountKopecks: 0,
+      isSelected: false,
+      query: { date: "2026-03-23" },
+      direction: PERIOD_LATER,
+    });
   });
 
-  test("are one per month of a year", () => {
+  test("are one per month of a year and open their month", () => {
     const year = periodOf("year", "2026-03-18");
-    const bars = spendingBarsOf(year, year, [
-      ...spending,
-      { day: "2026-12-31", amountKopecks: 50 },
-    ]);
+    const bars = spendingBarsOf(
+      year,
+      year,
+      [...spending, { day: "2026-12-31", amountKopecks: 50 }],
+      "2026-03-18",
+    );
 
     expect(bars).toHaveLength(12);
-    expect(bars[2]).toEqual({ key: "2026-03", amountKopecks: 400, isSelected: true });
-    expect(bars[11]).toEqual({ key: "2026-12", amountKopecks: 50, isSelected: true });
+    expect(bars[2]).toEqual({
+      day: "2026-03-01",
+      amountKopecks: 400,
+      isSelected: true,
+      query: { period: "month" },
+      direction: undefined,
+    });
+    expect(bars[11]).toEqual({
+      day: "2026-12-01",
+      amountKopecks: 50,
+      isSelected: true,
+      query: { period: "month", date: "2026-12-01" },
+      direction: undefined,
+    });
   });
 });
