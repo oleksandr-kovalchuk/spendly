@@ -90,16 +90,14 @@ describe.each([
     stubScreen(isDesktop);
   });
 
-  // A focused amount errors on blur and opens the phone's keyboard
-  test("the form opens with focus inside it, not on the amount", async () => {
+  test.each(["expense", "income"])("the %s form opens with focus on the amount", async (type) => {
     const { user } = renderButton();
-    await user.click(screen.getByRole("button", { name: "Add expense" }));
+    await user.click(screen.getByRole("button", { name: `Add ${type}` }));
 
-    const sheet = await screen.findByRole("dialog", { name: "New expense" });
+    await screen.findByRole("dialog", { name: `New ${type}` });
     await vi.waitFor(() => {
-      expect(sheet.contains(document.activeElement)).toBe(true);
+      expect(screen.getByLabelText(/^Amount/)).toHaveFocus();
     });
-    expect(screen.getByLabelText(/^Amount/)).not.toHaveFocus();
   });
 
   test("Add income opens the income form and saves an income", async () => {

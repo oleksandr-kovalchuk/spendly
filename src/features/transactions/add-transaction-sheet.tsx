@@ -32,6 +32,10 @@ export function AddTransactionSheet({
   const isSavedRef = useRef(false);
   const amountRef = useRef<HTMLDivElement>(null);
 
+  function handleInitialFocus() {
+    return amountRef.current?.querySelector("input") ?? null;
+  }
+
   function handleSaved() {
     isSavedRef.current = true;
     if (amountRef.current) flyToTotal(amountRef.current, type);
@@ -49,6 +53,7 @@ export function AddTransactionSheet({
       open={open}
       onOpenChange={onOpenChange}
       onOpenChangeComplete={handleOpenChangeComplete}
+      initialFocus={handleInitialFocus}
       finalFocus={finalFocus}
       title={t(`form.heading.${type}`)}
     >

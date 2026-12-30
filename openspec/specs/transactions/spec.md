@@ -18,12 +18,17 @@ A user SHALL add an income or expense with an amount, a category of the same typ
 #### Scenario: Form defaults
 
 - **WHEN** the user presses Add expense or Add income
-- **THEN** the form opens titled New expense or New income, with no type switch, the date today in the user's time zone, the category list showing only that type's categories, and focus not on the amount
+- **THEN** the form opens titled New expense or New income, with no type switch, the date today in the user's time zone, the category list showing only that type's categories, and focus on the amount
 
 #### Scenario: Amount field
 
 - **WHEN** the add or edit form shows its amount field
 - **THEN** the currency sign follows the number in every language, and the placeholder hides while the field has focus
+
+#### Scenario: Untouched amount
+
+- **WHEN** the user leaves the add form's empty amount field without typing in it
+- **THEN** no error shows until they press Add
 
 #### Scenario: Invalid amount
 

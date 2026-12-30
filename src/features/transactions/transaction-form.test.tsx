@@ -155,6 +155,33 @@ test("an empty amount shows its error and sends nothing", async () => {
   expect(addTransaction).not.toHaveBeenCalled();
 });
 
+test("leaving the amount untouched shows no error", async () => {
+  const user = renderForm();
+  await user.click(screen.getByLabelText(/^Amount/));
+  await user.click(screen.getByText("Transport"));
+
+  expect(categoryGroup().getByRole("radio", { name: "Transport" })).toBeChecked();
+  expect(screen.getByLabelText(/^Amount/)).toBeValid();
+  expect(screen.queryByText("Enter an amount.")).not.toBeInTheDocument();
+});
+
+test("leaving an invalid amount shows its error, and clearing it updates the error", async () => {
+  const user = renderForm();
+  const amount = screen.getByLabelText(/^Amount/);
+  await user.type(amount, "abc");
+  await user.tab();
+  await vi.waitFor(() => {
+    expect(amount).toBeInvalid();
+  });
+  expect(amount).not.toHaveAccessibleDescription("Enter an amount.");
+
+  await user.clear(amount);
+  await user.tab();
+  await vi.waitFor(() => {
+    expect(amount).toHaveAccessibleDescription("Enter an amount.");
+  });
+});
+
 test("a valid form sends the values and closes", async () => {
   addTransaction.mockResolvedValue({});
   const onSaved = vi.fn<OnSaved>();

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { cva } from "class-variance-authority";
 import { useTranslations } from "next-intl";
 import { useState, useTransition, type Ref } from "react";
-import { Controller, useForm, useFormState, useWatch } from "react-hook-form";
+import { Controller, useForm, useFormState, useWatch, type ChangeHandler } from "react-hook-form";
 
 import { CATEGORY_TYPES, type CategoryType } from "@/shared/db/app-constants";
 import { Button } from "@/shared/ui/button";
@@ -91,10 +91,16 @@ function TransactionFormFields(props: TransactionFormProps) {
           note: "",
         },
   });
-  const { errors } = useFormState({ control: form.control });
+  const { errors, dirtyFields } = useFormState({ control: form.control });
   const type = useWatch({ control: form.control, name: "type" });
   const amount = useWatch({ control: form.control, name: "amount" });
   const typeField = form.register("type");
+  const amountField = form.register("amount");
+
+  // The add form opens with the amount focused: leaving it untouched isn't an error yet
+  const handleAmountBlur: ChangeHandler = async (event) => {
+    if (dirtyFields.amount || errors.amount) await amountField.onBlur(event);
+  };
 
   function messageOf(message: string | undefined) {
     if (message === undefined) return undefined;
@@ -169,7 +175,7 @@ function TransactionFormFields(props: TransactionFormProps) {
         type={type}
         value={amount}
         error={messageOf(errors.amount?.message)}
-        registration={form.register("amount")}
+        registration={{ ...amountField, onBlur: handleAmountBlur }}
       />
       <Controller
         control={form.control}

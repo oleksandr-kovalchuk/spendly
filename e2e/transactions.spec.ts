@@ -175,14 +175,14 @@ test("the Transactions screen with a long note fits a small screen", async ({ pa
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("Add expense opens the form over the screen without focusing the amount, and Escape returns focus to it", async ({
+test("Add expense opens the form over the screen with focus on the amount, and Escape returns focus to the button", async ({
   page,
 }, testInfo) => {
   await signUpAndIn(page, "en", testInfo);
   const add = addOpener(page, "en");
 
   const sheet = await openAddSheet(page, "en");
-  await expect(field(page, TEXTS.en.amount)).not.toBeFocused();
+  await expect(field(page, TEXTS.en.amount)).toBeFocused();
   await field(page, TEXTS.en.amount).fill("5");
   await page.keyboard.press("Escape");
 
