@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Vercel's Deployment Checks wait for this job by its name: rename it there too
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30

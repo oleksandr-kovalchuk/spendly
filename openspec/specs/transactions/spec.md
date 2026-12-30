@@ -25,6 +25,11 @@ A user SHALL add an income or expense with an amount, a category of the same typ
 - **WHEN** the add or edit form shows its amount field
 - **THEN** the currency sign follows the number in every language, and the placeholder hides while the field has focus
 
+#### Scenario: Keyboard on a touch screen
+
+- **WHEN** the user taps Add expense or Add income on a touch screen
+- **THEN** the on-screen keyboard opens with the form, and typing goes to the amount
+
 #### Scenario: Untouched amount
 
 - **WHEN** the user leaves the add form's empty amount field without typing in it

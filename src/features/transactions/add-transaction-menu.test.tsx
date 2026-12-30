@@ -76,6 +76,26 @@ test("the button offers both forms, and each opens with focus inside it", async 
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 });
 
+test("on a touch screen the menu doesn't take the focus back from the form", async () => {
+  stubMatchMedia((query) => query === "(pointer: coarse)");
+  const user = renderMenu();
+  await user.click(screen.getByRole("button", { name: "Add a transaction" }));
+  const item = await screen.findByRole("menuitem", { name: "Add expense" });
+  const focused: (Element | null)[] = [];
+  const recordFocused = () => focused.push(document.activeElement);
+  window.addEventListener("click", () => queueMicrotask(recordFocused), { once: true });
+  await user.click(item);
+
+  expect(focused.map((element) => element?.getAttribute("inputmode"))).toEqual(["decimal"]);
+  await vi.waitFor(() => {
+    expect(screen.getByLabelText(/^Amount/)).toHaveFocus();
+  });
+  await vi.waitFor(() => {
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+  expect(screen.getByLabelText(/^Amount/)).toHaveFocus();
+});
+
 test("the keyboard reaches the expense form, and closing it returns focus to the button", async () => {
   const user = renderMenu();
   const add = screen.getByRole("button", { name: "Add a transaction" });

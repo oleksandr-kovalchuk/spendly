@@ -166,6 +166,53 @@ describe.each([
   });
 });
 
+describe("on a touch screen", () => {
+  beforeEach(() => {
+    stubMatchMedia((query) => query === "(pointer: coarse)");
+  });
+
+  // iOS opens the keyboard only for a focus inside the tap, and closes it once no field has it
+  test("a text field has the focus from the tap until the amount takes it", async () => {
+    const { user } = renderButton();
+    const focused: (Element | null)[] = [];
+    const recordFocused = () => focused.push(document.activeElement);
+    const startRecording = () => {
+      recordFocused();
+      document.addEventListener("focusin", recordFocused);
+    };
+    window.addEventListener("click", () => queueMicrotask(startRecording), { once: true });
+
+    await user.click(screen.getByRole("button", { name: "Add expense" }));
+    const amount = await screen.findByLabelText(/^Amount/);
+    await vi.waitFor(() => {
+      expect(amount).toHaveFocus();
+    });
+    document.removeEventListener("focusin", recordFocused);
+
+    expect(focused.map((element) => element?.getAttribute("inputmode"))).toEqual([
+      "decimal",
+      "decimal",
+    ]);
+    expect(focused.at(-1)).toBe(amount);
+    expect(focused[0]).not.toBeInTheDocument();
+  });
+
+  test("Escape returns focus to Add", async () => {
+    const { user } = renderButton();
+    const add = screen.getByRole("button", { name: "Add expense" });
+    await user.click(add);
+    await vi.waitFor(() => {
+      expect(screen.getByLabelText(/^Amount/)).toHaveFocus();
+    });
+    await user.keyboard("{Escape}");
+
+    await vi.waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(add).toHaveFocus();
+  });
+});
+
 test("closing moves focus to the screen when the button that opened the form is gone", async () => {
   stubScreen(false);
   const { user, rerender } = renderButton();

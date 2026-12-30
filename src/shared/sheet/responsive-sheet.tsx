@@ -15,8 +15,8 @@ type ResponsiveSheetProps = {
   onOpenChange: (open: boolean) => void;
   onOpenChangeComplete?: (open: boolean) => void;
   title: string;
-  // Default: the first control, the close button
-  initialFocus?: () => HTMLElement | null;
+  // Default: the first control, the close button; `false` leaves the focus where it is
+  initialFocus?: () => HTMLElement | null | false;
   // Default: the element focused before opening
   finalFocus?: () => HTMLElement | null;
   children: ReactNode;

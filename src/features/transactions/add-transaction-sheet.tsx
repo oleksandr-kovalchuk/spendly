@@ -9,6 +9,7 @@ import { toast } from "@/shared/ui/toast";
 
 import type { CategoryOption } from "./category-option";
 import { flyToTotal } from "./fly-to-total";
+import { isKeyboardHeld, passKeyboardTo } from "./keyboard-holder";
 import { TransactionForm } from "./transaction-form";
 
 type AddTransactionSheetProps = {
@@ -32,8 +33,12 @@ export function AddTransactionSheet({
   const isSavedRef = useRef(false);
   const amountRef = useRef<HTMLDivElement>(null);
 
-  function handleInitialFocus() {
+  function amountInput() {
     return amountRef.current?.querySelector("input") ?? null;
+  }
+
+  function handleInitialFocus() {
+    return isKeyboardHeld() ? false : amountInput();
   }
 
   function handleSaved() {
@@ -43,7 +48,11 @@ export function AddTransactionSheet({
   }
 
   function handleOpenChangeComplete(isOpen: boolean) {
-    if (isOpen || !isSavedRef.current) return;
+    if (isOpen) {
+      passKeyboardTo(amountInput());
+      return;
+    }
+    if (!isSavedRef.current) return;
     isSavedRef.current = false;
     toast.add({ type: "success", title: t("toast.added") });
   }
