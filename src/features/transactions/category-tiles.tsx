@@ -19,7 +19,7 @@ type CategoryTilesProps = {
   onBlur: () => void;
 };
 
-// The radio is hidden, its tile is tapped; the checked tile has a ring and bold text, not color alone
+// A ring and bold text mark the checked tile, not only color
 export function CategoryTiles({
   legend,
   categories,
@@ -33,7 +33,6 @@ export function CategoryTiles({
   const locale = useLocale();
   const errorId = useId();
 
-  // The user may have deleted every category of this type
   if (categories.length === 0) {
     return (
       <div className="grid gap-1 text-sm">
@@ -51,7 +50,7 @@ export function CategoryTiles({
   }
 
   return (
-    // A radio group, unlike a plain group, can be marked invalid
+    // Unlike a plain group, a radiogroup can be invalid
     <fieldset
       role="radiogroup"
       className="grid gap-2"

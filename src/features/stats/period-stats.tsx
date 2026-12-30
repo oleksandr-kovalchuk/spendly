@@ -16,7 +16,7 @@ type PeriodStatsProps = {
 };
 
 export function PeriodStats({ totals, breakdown, emptyAction, trend }: PeriodStatsProps) {
-  // The bar sits outside the query container: its containment would pin a fixed child to it
+  // Outside the query container, which would pin a fixed child to itself
   return (
     <BreakdownTypeProvider>
       <div className="balance-scope">

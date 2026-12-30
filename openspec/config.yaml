@@ -2,7 +2,7 @@ schema: spec-driven
 
 context: |
   Spendly: an expense tracker web app with accounts and a mobile-first responsive UI.
-  Next.js on Vercel, set up with peppernode/dev-standards (see AGENTS.md).
+  Next.js on Vercel; the stack and the rules are in AGENTS.md.
   All artifacts in English, short and to the point.
 
 rules:

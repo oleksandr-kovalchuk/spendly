@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { TransactionListError } from "./transaction-list-error";
 
 function Fallback(_props: unknown, { retry }: ErrorInfo) {
-  return <TransactionListError retry={retry} />;
+  return <TransactionListError onRetry={retry} />;
 }
 
 const Boundary = catchError(Fallback);

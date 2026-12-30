@@ -8,7 +8,7 @@ type ResetPasswordEmailProps = {
   texts: { preview: string; heading: string; body: string; action: string; ignore: string };
 };
 
-// Email clients drop stylesheets and CSS variables: inline styles, the light theme's colors
+// Email clients drop stylesheets and CSS variables
 const BODY_STYLE = {
   backgroundColor: "#ffffff",
   color: "#0a0a0a",

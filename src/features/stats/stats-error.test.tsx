@@ -9,15 +9,15 @@ import en from "@/i18n/messages/en.json";
 import { StatsError } from "./stats-error";
 
 test("tells the summary failed and retries on request", async () => {
-  const retry = vi.fn();
+  const onRetry = vi.fn<() => void>();
   render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <StatsError retry={retry} />
+      <StatsError onRetry={onRetry} />
     </NextIntlClientProvider>,
   );
 
   expect(screen.getByRole("alert")).toHaveTextContent(en.Stats.loadFailed);
   await userEvent.click(screen.getByRole("button", { name: en.Stats.retry }));
 
-  expect(retry).toHaveBeenCalledOnce();
+  expect(onRetry).toHaveBeenCalledOnce();
 });

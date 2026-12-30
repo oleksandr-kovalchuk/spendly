@@ -24,7 +24,7 @@ function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
   return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />;
 }
 
-// The toasts sit above the floating bottom navigation, or on desktop the floating Add button
+// Above the floating navigation and Add button
 function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
   return (
     <ToastPrimitive.Viewport
@@ -189,7 +189,7 @@ function ToastList({ closeLabel }: { closeLabel: string }) {
   ));
 }
 
-// The labels come from the app's translations: Base UI's defaults are English
+// Base UI's default labels are English
 function Toaster({
   children,
   toastManager = toast,

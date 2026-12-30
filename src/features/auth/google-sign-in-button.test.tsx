@@ -5,10 +5,14 @@ import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, expect, test, vi } from "vitest";
 
 import en from "@/i18n/messages/en.json";
+import type { authClient } from "@/shared/auth/auth-client";
 
 import { GoogleSignInButton } from "./google-sign-in-button";
 
-const { assign, signInSocial } = vi.hoisted(() => ({ assign: vi.fn(), signInSocial: vi.fn() }));
+const { assign, signInSocial } = vi.hoisted(() => ({
+  assign: vi.fn<Location["assign"]>(),
+  signInSocial: vi.fn<typeof authClient.signIn.social>(),
+}));
 
 vi.mock("@/shared/auth/auth-client", () => ({ authClient: { signIn: { social: signInSocial } } }));
 
@@ -45,7 +49,7 @@ test("opens Google's page, coming back to the main page or, on failure, to sign-
 });
 
 test("stays focusable but unavailable while Google's page opens", async () => {
-  signInSocial.mockReturnValue(new Promise(() => undefined));
+  signInSocial.mockReturnValue(new Promise<never>(() => undefined));
   const user = renderButton();
   const button = screen.getByRole("button", { name: "Continue with Google" });
 

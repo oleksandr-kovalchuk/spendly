@@ -10,7 +10,7 @@ const sources = import.meta.glob<string>(["/src/**/*.{ts,tsx}", "!/src/**/*.test
 });
 
 const USE_CLIENT = /^["']use client["']/m;
-// Static imports and re-exports (`import type` is erased) and next/dynamic's `import()`
+// `import type` is erased; `import()` is next/dynamic's
 const IMPORTS =
   /(?:import|export)\s+(type\s+)?[^"';]*?from\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g;
 const TRANSLATIONS = /useTranslations\(\s*["']([^."']+)/g;
@@ -24,7 +24,7 @@ function resolveImport(from: string, specifier: string) {
   return [base, `${base}.ts`, `${base}.tsx`].find((path) => path in sources);
 }
 
-// Every module a client component imports, directly or not, renders in the browser too
+// Whatever a client component imports renders in the browser too
 function clientNamespaces() {
   const queue = Object.keys(sources).filter((path) => USE_CLIENT.test(sources[path] ?? ""));
   const visited = new Set(queue);

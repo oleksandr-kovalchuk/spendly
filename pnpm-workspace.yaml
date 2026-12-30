@@ -13,11 +13,15 @@ allowBuilds:
   workerd: false
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 10080
-auditConfig:
-  ignoreGhsas:
-    - GHSA-fc5q-39xc-vjpf
+minimumReleaseAge: 1440
+minimumReleaseAgeExcludePrune: true
+trustPolicyExcludePrune: true
+audit:
+  ignore:
+    # domutils under html-to-text, which never calls the affected functions (decision 0013)
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
+  ignorePrune: true
 trustPolicyExclude:
-  - "@vercel/functions"
-  - "@vercel/oidc"
-  - "@vercel/cli-config"
-  - "@vercel/cli-exec"
+  # Vercel publishes without the provenance of its earlier releases
+  - "@vercel/*"

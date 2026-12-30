@@ -6,7 +6,7 @@ export type ParsedAmount = { kopecks: number } | { error: AmountError };
 const AMOUNT_PATTERN = /^(\d+)(?:[.,](\d{1,2}))?$/;
 const KOPECKS_PER_HRYVNIA = 100;
 
-// Splits the digits, so no float is involved
+// Splits the digits to avoid floats
 export function parseAmount(input: string): ParsedAmount {
   const text = input.trim();
   if (text === "") return { error: "amountRequired" };
@@ -22,7 +22,6 @@ export function parseAmount(input: string): ParsedAmount {
   return { kopecks };
 }
 
-// For text that has already passed `parseAmount`
 export function kopecksOf(input: string) {
   const parsed = parseAmount(input);
   if ("error" in parsed) throw new Error("The amount is invalid", { cause: parsed.error });

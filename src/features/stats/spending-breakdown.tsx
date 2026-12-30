@@ -12,7 +12,7 @@ import { REST_ID, type RestSlice, type SpendingItem } from "./spending-item";
 import { SpendingLegend } from "./spending-legend";
 import { topItemsOf } from "./top-items";
 
-// Loads on the first open: the budget check counts every script the page loads, even after paint
+// Lazy: the JS budget counts every script the page loads
 const CategoryListSheet = dynamic(
   () => import("./category-list-sheet").then((mod) => mod.CategoryListSheet),
   { ssr: false },

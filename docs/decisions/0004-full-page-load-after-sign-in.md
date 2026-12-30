@@ -4,7 +4,7 @@ Status: accepted
 
 ## Decision
 
-After a successful sign-in the form calls `window.location.assign` to open the main page. react-web.md, Routing allows it only for logout, so this is a deviation.
+After a successful sign-in the form calls `window.location.assign` to open the main page. react-web.md, Routing allows it where the browser starts or ends the session.
 
 ## Why
 

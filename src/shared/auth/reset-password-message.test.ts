@@ -14,7 +14,6 @@ test.each([
     const message = await buildResetPasswordMessage({ link: LINK, locale });
 
     expect(message.subject).toBe(subject);
-    // Every element with a language, not only <html>, is in the email's language
     expect(
       message.html.match(/ lang="[a-z]+"/g)?.every((lang) => lang === ` lang="${locale}"`),
     ).toBe(true);

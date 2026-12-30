@@ -6,7 +6,7 @@ afterAll(() => {
   vi.unstubAllEnvs();
 });
 
-// As on Vercel previews, whose changing hosts Google's OAuth client can't list
+// As on Vercel previews
 async function loadAuthWithoutGoogle() {
   vi.stubEnv("GOOGLE_CLIENT_ID", "");
   vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
@@ -14,7 +14,7 @@ async function loadAuthWithoutGoogle() {
   return import("./auth");
 }
 
-// A fresh import of the auth module and its dependencies takes about 5 s under the full suite
+// The fresh import takes about 5 s under the full suite
 test(
   "without Google keys, Google sign-in is off and its route refuses to start",
   {

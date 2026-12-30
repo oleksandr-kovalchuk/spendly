@@ -6,8 +6,6 @@ export function stubMatchMedia(isMatch: (query: string) => boolean) {
     vi.fn((query: string) => ({
       matches: isMatch(query),
       media: query,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     })),

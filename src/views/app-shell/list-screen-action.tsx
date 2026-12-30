@@ -3,10 +3,10 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-// The screens with lists of transactions: Overview is the locale's root
+// "" is Overview
 const LIST_SEGMENTS = new Set(["", "transactions"]);
 
-// Floats in the corner on desktop; phones have the Add button in the bottom navigation
+// Desktop only: phones have it in the bottom navigation
 export function ListScreenAction({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [, , segment = ""] = pathname.split("/");

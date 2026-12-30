@@ -3,7 +3,6 @@ import { describe, expect, test } from "vitest";
 import { monthOf, resolveTimeZone, todayIn } from "./time-zone";
 
 describe("todayIn", () => {
-  // 22:30 UTC on 16 November: already the 17th east of Kyiv, still the 16th in New York
   const instant = new Date("2026-11-16T22:30:00Z");
 
   test.each([
@@ -22,7 +21,6 @@ describe("todayIn", () => {
   });
 
   test("follows daylight saving time", () => {
-    // Kyiv is UTC+3 in summer and UTC+2 in winter
     expect(todayIn("Europe/Kyiv", new Date("2026-07-15T21:30:00Z"))).toBe("2026-07-16");
     expect(todayIn("Europe/Kyiv", new Date("2026-12-15T21:30:00Z"))).toBe("2026-12-15");
   });

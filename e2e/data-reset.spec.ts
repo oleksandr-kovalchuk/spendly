@@ -11,7 +11,7 @@ import {
   type Locale,
 } from "./helpers";
 
-// The seeded expense is dated the app's today, a day without a time zone
+// The seeded expense is dated today in UTC
 test.use({ timezoneId: "UTC" });
 
 test.beforeEach(({ context }) => setRandomClientIp(context));
@@ -30,7 +30,7 @@ function total(page: Page, term: string) {
     .locator("xpath=following-sibling::dd");
 }
 
-// Client-side, so Next keeps the screens visited before a reset and has to refresh them
+// Client navigation, so Next keeps the visited screens mounted
 async function openScreen(page: Page, locale: Locale, screen: "overview" | "categories") {
   await page.getByRole("link", { name: TEXTS[locale][screen], exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TEXTS[locale][screen]);

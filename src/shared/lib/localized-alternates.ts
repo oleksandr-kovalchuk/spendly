@@ -1,6 +1,6 @@
 import { routing } from "@/i18n/routing";
 
-// Without a base, the paths resolve against `metadataBase`
+// Without a base, paths resolve against `metadataBase`
 export function languageLinks(path: `/${string}`, base = "") {
   return Object.fromEntries(routing.locales.map((locale) => [locale, `${base}/${locale}${path}`]));
 }

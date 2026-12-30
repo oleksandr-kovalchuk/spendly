@@ -1,6 +1,5 @@
 import type { Messages } from "next-intl";
 
-// Only these namespaces go to the browser
 export const CLIENT_NAMESPACES = [
   "Header",
   "Auth",

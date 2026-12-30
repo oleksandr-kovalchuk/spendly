@@ -9,7 +9,9 @@ import en from "@/i18n/messages/en.json";
 import { PeriodStats } from "./period-stats";
 import type { SpendingItem } from "./spending-item";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn<(href: string) => void>() }),
+}));
 
 const TOTALS = { incomeKopecks: 100_000, expenseKopecks: 0, balanceKopecks: 100_000 };
 const SALARY: SpendingItem = {

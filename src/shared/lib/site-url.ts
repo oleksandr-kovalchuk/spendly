@@ -2,7 +2,7 @@ import "server-only";
 
 import { env } from "@/env";
 
-// Canonical links name the production host, previews included, so search engines index one site
+// Previews too name the production host, so search engines index one site
 function siteUrl() {
   if (env.BETTER_AUTH_URL) return env.BETTER_AUTH_URL;
   if (env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;

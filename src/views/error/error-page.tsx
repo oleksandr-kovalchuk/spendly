@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/shared/ui/button";
 import { PageHeading } from "@/shared/ui/page-heading";
 
-export function ErrorPage({ retry }: { retry: () => void }) {
+export function ErrorPage({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations("Error");
 
   return (
@@ -17,7 +17,7 @@ export function ErrorPage({ retry }: { retry: () => void }) {
       </span>
       <PageHeading>{t("title")}</PageHeading>
       <p className="text-muted-foreground">{t("text")}</p>
-      <Button size="xl" onClick={() => retry()}>
+      <Button size="xl" onClick={() => onRetry()}>
         {t("retry")}
       </Button>
     </div>

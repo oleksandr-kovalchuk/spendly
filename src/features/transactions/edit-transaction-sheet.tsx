@@ -21,7 +21,7 @@ type EditTransactionSheetProps = {
   listQuery: Record<string, string>;
 };
 
-// Opens from the URL's `edit`; closing animates first, then drops it from the URL
+// Closing animates first, then drops `edit` from the URL
 export function EditTransactionSheet({
   categories,
   transaction,

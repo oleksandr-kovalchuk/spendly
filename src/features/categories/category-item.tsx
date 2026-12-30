@@ -36,7 +36,7 @@ export function CategoryItem({
   const t = useTranslations("Categories");
   const [isEditing, setIsEditing] = useState(false);
   const [hasEdited, setHasEdited] = useState(false);
-  // The name the sheet opened with: a save's refresh brings the new one while the sheet closes
+  // The label at opening: a save refreshes it while the sheet is still closing
   const [editedLabel, setEditedLabel] = useState(label);
   const editButtonRef = useRef<HTMLButtonElement>(null);
   const action = defaultKey === null ? "edit" : "rename";
@@ -51,7 +51,7 @@ export function CategoryItem({
     <li className="flex items-center gap-3 py-2">
       <CategoryIcon category={{ id, defaultKey, icon }} size="sm" />
       <span className="min-w-0 flex-1 font-medium wrap-break-word">{label}</span>
-      {/* Icons, not words: a long name and two worded buttons don't fit a small screen */}
+      {/* Two worded buttons don't fit a small screen */}
       <div className="flex gap-1">
         <Button
           ref={editButtonRef}
@@ -71,7 +71,7 @@ export function CategoryItem({
           otherLabel={otherLabel}
         />
       </div>
-      {/* Closing returns focus to Rename or Edit, also where a tap doesn't focus it (Safari) */}
+      {/* finalFocus is explicit: Safari doesn't focus a tapped button */}
       {hasEdited ? (
         <EditCategorySheet
           id={id}

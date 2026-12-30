@@ -6,6 +6,7 @@ import { describe, expect, test, vi } from "vitest";
 import { createUser } from "@/shared/auth/test-user";
 import { categories } from "@/shared/db/app-schema";
 import { db } from "@/shared/db/client";
+import { violatesConstraint } from "@/shared/db/constraint-error";
 import { user } from "@/shared/db/auth-schema";
 
 import { listCategories } from "./categories.dal";
@@ -70,8 +71,10 @@ describe("default categories", () => {
 
     await expect(
       db.insert(categories).values({ userId: id, type: "expense", defaultKey: "food" }),
-    ).rejects.toThrow();
-    await expect(db.insert(categories).values({ userId: id, type: "expense" })).rejects.toThrow();
+    ).rejects.toSatisfy((error) => violatesConstraint(error, "categories_user_default_key_unique"));
+    await expect(db.insert(categories).values({ userId: id, type: "expense" })).rejects.toSatisfy(
+      (error) => violatesConstraint(error, "categories_name_check"),
+    );
   });
 
   test("the database refuses an icon on a default and an icon outside the set", async () => {
@@ -82,11 +85,11 @@ describe("default categories", () => {
         .update(categories)
         .set({ icon: "coffee" })
         .where(and(eq(categories.userId, id), eq(categories.defaultKey, "food"))),
-    ).rejects.toThrow();
+    ).rejects.toSatisfy((error) => violatesConstraint(error, "categories_icon_check"));
     await expect(
       // @ts-expect-error: the column's type allows only the set, the check guards other writers
       db.insert(categories).values({ userId: id, type: "expense", name: "Coffee", icon: "rocket" }),
-    ).rejects.toThrow();
+    ).rejects.toSatisfy((error) => violatesConstraint(error, "categories_icon_check"));
   });
 
   test("the database refuses a renamed default's name outside 1 to 40 characters", async () => {
@@ -97,8 +100,12 @@ describe("default categories", () => {
         .set({ name })
         .where(and(eq(categories.userId, id), eq(categories.defaultKey, "food")));
 
-    await expect(rename("")).rejects.toThrow();
-    await expect(rename("x".repeat(41))).rejects.toThrow();
+    await expect(rename("")).rejects.toSatisfy((error) =>
+      violatesConstraint(error, "categories_name_check"),
+    );
+    await expect(rename("x".repeat(41))).rejects.toSatisfy((error) =>
+      violatesConstraint(error, "categories_name_check"),
+    );
     await expect(rename("x".repeat(40))).resolves.toBeDefined();
   });
 });
@@ -117,7 +124,7 @@ describe("the backfill migration", () => {
     let found: { type: string; defaultKey: string | null }[] = [];
     let signedUpCount = 0;
 
-    // Rolled back: it restores defaults for every user, including ones parallel tests delete
+    // Rolled back: it also restores defaults parallel tests delete
     await db
       .transaction(async (tx) => {
         await tx.execute(sql);

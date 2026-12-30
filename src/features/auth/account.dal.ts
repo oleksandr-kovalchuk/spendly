@@ -9,7 +9,6 @@ import { db } from "@/shared/db/client";
 
 const CREDENTIAL_PROVIDER = "credential";
 
-// Cached: the phone's and the desktop's top bars both ask
 export const hasPassword = cache(async () => {
   const { id: userId } = await requireUser();
   const rows = await db

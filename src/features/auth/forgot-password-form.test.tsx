@@ -5,10 +5,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, expect, test, vi } from "vitest";
 
 import en from "@/i18n/messages/en.json";
+import type { authClient } from "@/shared/auth/auth-client";
 
 import { ForgotPasswordForm } from "./forgot-password-form";
 
-const { requestPasswordReset } = vi.hoisted(() => ({ requestPasswordReset: vi.fn() }));
+const { requestPasswordReset } = vi.hoisted(() => ({
+  requestPasswordReset: vi.fn<typeof authClient.requestPasswordReset>(),
+}));
 
 vi.mock("@/shared/auth/auth-client", () => ({ authClient: { requestPasswordReset } }));
 

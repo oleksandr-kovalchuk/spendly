@@ -17,6 +17,10 @@ type TransactionListProps = {
   emptyAction: ReactNode;
 };
 
+function renderHiddenLabel(chunks: ReactNode) {
+  return <span className="sr-only">{chunks}</span>;
+}
+
 export function TransactionList({ groups, listQuery = {}, emptyAction }: TransactionListProps) {
   const t = useTranslations("Transactions");
   const format = useFormatter();
@@ -59,14 +63,18 @@ export function TransactionList({ groups, listQuery = {}, emptyAction }: Transac
             <p className="flex flex-wrap justify-end gap-x-3 text-sm font-medium text-muted-foreground tabular-nums">
               {group.incomeKopecks > 0 ? (
                 <span className="text-income">
-                  <span className="sr-only">{t("list.dayIncome")} </span>
-                  {format.number(hryvniasOf(group.incomeKopecks), SIGNED_MONEY_FORMAT)}
+                  {t.rich("list.dayIncome", {
+                    amount: format.number(hryvniasOf(group.incomeKopecks), SIGNED_MONEY_FORMAT),
+                    label: renderHiddenLabel,
+                  })}
                 </span>
               ) : null}
               {group.expenseKopecks > 0 ? (
                 <span>
-                  <span className="sr-only">{t("list.dayExpenses")} </span>
-                  {format.number(hryvniasOf(-group.expenseKopecks), SIGNED_MONEY_FORMAT)}
+                  {t.rich("list.dayExpenses", {
+                    amount: format.number(hryvniasOf(-group.expenseKopecks), SIGNED_MONEY_FORMAT),
+                    label: renderHiddenLabel,
+                  })}
                 </span>
               ) : null}
             </p>

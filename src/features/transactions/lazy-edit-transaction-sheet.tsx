@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 
-// Only a URL with `edit` needs the sheet and its form; it's never in the server HTML
+// Only a URL with `edit` needs it
 export const LazyEditTransactionSheet = dynamic(
   () => import("./edit-transaction-sheet").then((mod) => mod.EditTransactionSheet),
   { ssr: false },

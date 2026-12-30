@@ -1,9 +1,9 @@
 import "server-only";
 
 import { getTranslations } from "next-intl/server";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { cache } from "react";
 import { z } from "zod";
 
@@ -16,9 +16,9 @@ import { resolveTimeZone, TIME_ZONE_COOKIE, todayIn } from "@/shared/lib/time-zo
 
 export async function getToday() {
   const timeZone = resolveTimeZone((await cookies()).get(TIME_ZONE_COOKIE)?.value);
-  // The current time is never prerendered or prefetched
-  await connection();
-  // E2E runs fix the day, so their dates don't depend on when they run (decision 0010)
+  // Never prerender the current time
+  await io();
+  // Fixed day for E2E (decision 0010)
   return env.E2E_TODAY ?? todayIn(timeZone, new Date());
 }
 

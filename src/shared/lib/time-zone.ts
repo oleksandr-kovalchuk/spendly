@@ -10,7 +10,7 @@ function isTimeZone(value: string) {
   }
 }
 
-// The cookie is client input: anything that isn't a known zone falls back to UTC
+// The cookie is client input
 export function resolveTimeZone(value: string | undefined) {
   return value && isTimeZone(value) ? value : FALLBACK_TIME_ZONE;
 }

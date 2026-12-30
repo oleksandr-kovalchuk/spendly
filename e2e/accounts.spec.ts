@@ -86,7 +86,6 @@ for (const locale of ["en", "uk"] as const) {
     page,
     baseURL,
   }) => {
-    // Google's page itself isn't loaded: the test checks where the browser is sent
     await page.route(`${GOOGLE_AUTH_URL}**`, (route) => route.fulfill({ body: "Google" }));
 
     for (const path of ["sign-in", "sign-up"]) {

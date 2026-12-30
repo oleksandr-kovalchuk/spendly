@@ -18,7 +18,7 @@ import { useAddTransaction } from "./add-transaction-context";
 
 const ICONS = { expense: MinusIcon, income: PlusIcon } as const;
 
-// The same solid colors as the Add buttons: their icons pass 3:1 in both themes
+// Solid colors: the icons pass 3:1 in both themes
 const badgeVariants = cva(
   "flex size-7 shrink-0 items-center justify-center rounded-full text-background",
   { variants: { type: { expense: "bg-expense", income: "bg-income" } } },
@@ -37,7 +37,7 @@ const triggerVariants = cva("group", {
 
 const MENU_ALIGN = { corner: "end", bar: "center" } as const;
 
-// One button for both forms: the form gives focus back to it, since the menu item is gone by then
+// The form returns the focus to this button: the menu item is gone by then
 export function AddTransactionMenu({ placement }: { placement: Placement }) {
   const t = useTranslations("Transactions");
   const id = useId();

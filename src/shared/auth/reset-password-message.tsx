@@ -11,7 +11,7 @@ import { ResetPasswordEmail } from "./reset-password-email";
 
 const MESSAGES = { en, uk } satisfies Record<Locale, unknown>;
 
-// Built outside a page request, so the locale comes from the reset link, not the URL
+// Runs outside a page request, so the locale is passed in
 export async function buildResetPasswordMessage({
   link,
   locale,

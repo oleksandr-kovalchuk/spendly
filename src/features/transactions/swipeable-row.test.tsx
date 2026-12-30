@@ -7,10 +7,10 @@ import en from "@/i18n/messages/en.json";
 
 import { SwipeableRow } from "./swipeable-row";
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+const { push } = vi.hoisted(() => ({ push: vi.fn<(href: string) => void>() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-const onLinkClick = vi.fn();
+const onLinkClick = vi.fn<() => void>();
 
 beforeEach(() => {
   push.mockReset();

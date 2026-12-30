@@ -16,11 +16,10 @@ const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 // Inclusive `YYYY-MM-DD` days
 export type Period = { type: PeriodType; from: string; to: string };
 
-// The URL's raw values: a repeated key arrives as an array
 type RawValue = string | string[] | null | undefined;
 export type PeriodSearch = { period: PeriodType | null; date: string | null };
 
-// `Date.UTC` would move years below 100 to the 1900s
+// `Date.UTC` moves years below 100 to the 1900s
 function toDate(year: number, monthIndex: number, day: number) {
   const date = new Date(0);
   date.setUTCFullYear(year, monthIndex, day);
@@ -74,7 +73,6 @@ export function periodOf(type: PeriodType, day: string): Period {
   }
 }
 
-// Undefined past the supported years
 export function stepPeriod(period: Period, direction: -1 | 1): Period | undefined {
   const day = direction === -1 ? parseDay(period.from) : parseDay(period.to);
   const next = toDate(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate() + direction);
@@ -114,7 +112,6 @@ export function clampToPeriod(day: string, period: Period) {
   return day;
 }
 
-// The URL keeps neither default: the day type and a date in the current period
 export function toPeriodSearch(period: Period, today: string): PeriodSearch {
   return {
     period: period.type === DEFAULT_PERIOD_TYPE ? null : period.type,

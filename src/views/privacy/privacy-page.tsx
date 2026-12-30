@@ -5,7 +5,7 @@ import { DAY_TIME_ZONE } from "@/shared/lib/utc-date";
 import { PageHeading } from "@/shared/ui/page-heading";
 
 const CONTACT_EMAIL = "kov280396@gmail.com";
-// Change it with the text, so readers see when the policy last changed
+// Update it with the text
 const UPDATED_ON = new Date("2026-11-21T00:00:00Z");
 
 const DATA = [

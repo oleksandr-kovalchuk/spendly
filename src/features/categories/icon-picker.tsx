@@ -11,12 +11,12 @@ type IconPickerProps = {
   onChange: (icon: CategoryIconKey) => void;
 };
 
-// The radio is hidden; the checked tile has a ring, so color isn't the only mark
+// A ring marks the checked tile, not only color
 export function IconPicker({ name, value, onChange }: IconPickerProps) {
   const t = useTranslations("Categories");
 
   return (
-    // A fieldset is as wide as its content by default, which would widen the card on small screens
+    // min-w-0: a fieldset is as wide as its content by default
     <fieldset className="grid min-w-0 gap-2">
       <legend className="mb-2 text-sm font-medium">{t("form.icon")}</legend>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1.5">

@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
 import { env } from "@/env";
+import { logger } from "@/shared/lib/logger";
 
 import * as appSchema from "./app-schema";
 import * as authSchema from "./auth-schema";
@@ -13,7 +14,7 @@ const STATEMENT_TIMEOUT_MS = 10_000;
 
 const globalForDb = globalThis as unknown as { pool?: Pool };
 
-// One pool per process; dev reloads reuse it instead of leaking connections
+// Dev reloads reuse the pool
 const pool =
   globalForDb.pool ??
   new Pool({
@@ -23,7 +24,14 @@ const pool =
     statement_timeout: STATEMENT_TIMEOUT_MS,
   });
 
-globalForDb.pool = pool;
+if (!globalForDb.pool) {
+  globalForDb.pool = pool;
+
+  // Without a listener, a dropped idle connection crashes the process
+  pool.on("error", (error) => {
+    logger.error({ err: error }, "An idle database connection failed");
+  });
+}
 
 attachDatabasePool(pool);
 

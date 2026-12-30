@@ -18,7 +18,7 @@ const searchParamsSchema = z.object({
 async function ResetPasswordContent({ searchParams }: { searchParams: Promise<unknown> }) {
   const { token, error } = searchParamsSchema.parse(await searchParams);
 
-  // A used or expired link brings ?error=; Next keeps the page mounted, so a new token resets it
+  // Next keeps the page mounted, so a new token resets the form
   return <ResetPasswordForm key={token ?? ""} token={error ? undefined : token} />;
 }
 
@@ -53,7 +53,7 @@ export async function ResetPasswordPage({ searchParams }: { searchParams: Promis
           <p className="text-sm">
             <Link
               href={`/${locale}/sign-in`}
-              className="text-foreground underline underline-offset-4"
+              className="inline-flex min-h-6 items-center text-foreground underline underline-offset-4"
             >
               {tForgot("backToSignIn")}
             </Link>

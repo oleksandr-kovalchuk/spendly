@@ -8,7 +8,6 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: APP_NAME,
     short_name: APP_NAME,
-    // "/" leads to the user's language and sign-in
     start_url: "/",
     scope: "/",
     display: "standalone",

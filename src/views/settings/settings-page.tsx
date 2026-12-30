@@ -19,7 +19,6 @@ async function AccountEmail() {
   return <p className="font-medium break-all">{email}</p>;
 }
 
-// The danger zone is set apart by its ring and heading color, and by its name for screen readers
 const cardVariants = cva("", {
   variants: { tone: { default: "", danger: "ring-2 ring-destructive" } },
 });
@@ -98,7 +97,6 @@ export async function SettingsPage() {
               <DataResetButton kind="all" />
             </DangerAction>
             <DangerAction hint={t("deleteHint")}>
-              {/* It asks the database whether the account has a password */}
               <Suspense fallback={<Skeleton className="h-9 w-44" />}>
                 <DeleteAccountControl />
               </Suspense>

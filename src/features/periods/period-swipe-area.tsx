@@ -4,7 +4,6 @@ import { useRef, type ReactNode, type TouchEvent } from "react";
 
 import { PERIOD_SWIPE_EVENT } from "./period-swipe-event";
 
-// A swipe this long, and twice as far sideways as vertically, changes the period
 const SWIPE_DISTANCE = 60;
 
 type Point = { x: number; y: number };
@@ -14,7 +13,7 @@ export function PeriodSwipeArea({ children }: { children: ReactNode }) {
 
   function handleTouchStart(event: TouchEvent<HTMLDivElement>) {
     const touch = event.touches.length === 1 ? event.touches[0] : undefined;
-    // A sheet in a portal passes its touches up the React tree too
+    // React also bubbles touches from a sheet's portal
     const isInside = event.target instanceof Node && event.currentTarget.contains(event.target);
     startRef.current =
       touch !== undefined && isInside ? { x: touch.clientX, y: touch.clientY } : null;

@@ -2,12 +2,12 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
-import { ThemeProvider } from "next-themes";
 import { beforeEach, expect, test } from "vitest";
 
 import en from "@/i18n/messages/en.json";
 import uk from "@/i18n/messages/uk.json";
 import { stubMatchMedia } from "@/shared/lib/test-match-media";
+import { ThemeProvider } from "@/shared/providers/theme-provider";
 
 import { ThemeToggle } from "./theme-toggle";
 
@@ -24,7 +24,7 @@ beforeEach(() => {
 function renderToggle(locale: "en" | "uk" = "en") {
   render(
     <NextIntlClientProvider locale={locale} messages={locale === "en" ? en : uk}>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <ThemeProvider>
         <ThemeToggle />
       </ThemeProvider>
     </NextIntlClientProvider>,

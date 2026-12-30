@@ -1,14 +1,14 @@
-// SVG `pathLength`, so a share maps straight to a length
+// Used as `pathLength`, so a share is a length
 export const RING_LENGTH = 100;
 
-// A zero-length arc with round caps is a dot
+// Round caps make it a dot
 const DOT_LENGTH = 0.01;
 
 type Weighted = { amountKopecks: number };
 
 export type DonutSegment<T extends Weighted> = { item: T; offset: number; length: number };
 
-// Share of the ring, at least `minArc`; the larger parts give up the difference in proportion
+// Arcs below `minArc` grow to it; the larger ones shrink in proportion
 function arcsOf(shares: number[], minArc: number) {
   if (shares.length * minArc >= RING_LENGTH) return shares.map(() => RING_LENGTH / shares.length);
 

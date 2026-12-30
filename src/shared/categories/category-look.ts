@@ -109,7 +109,7 @@ export const CATEGORY_ICONS = {
   gift: GiftIcon,
 } as const satisfies Record<CategoryIconKey, LucideIcon>;
 
-// 32-bit FNV-1a: the same id always picks the same color, without storing one
+// FNV-1a: an id always gets the same color, without storing one
 const FNV_OFFSET_BASIS = 0x811c9dc5;
 const FNV_PRIME = 0x01000193;
 
@@ -124,14 +124,13 @@ function hashOf(text: string) {
 
 type LookSource = { id: string; defaultKey: DefaultCategoryKey | null };
 
-// A renamed default category keeps its color; the user's own ones get one from their id
 export function categoryColor(category: LookSource): CategoryColor {
   if (category.defaultKey !== null) return DEFAULT_LOOKS[category.defaultKey].color;
 
   return CATEGORY_COLORS[hashOf(category.id) % CATEGORY_COLORS.length] ?? "cat1";
 }
 
-// The user's own categories created before icons existed have none: they keep the tag icon
+// Categories older than the icons have none
 export function categoryLook(
   category: LookSource & { icon: CategoryIconKey | null },
 ): CategoryLook {
@@ -151,7 +150,6 @@ export const categorySwatchVariants = cva("", {
       cat6: "bg-cat-6",
       cat7: "bg-cat-7",
       cat8: "bg-cat-8",
-      // The chart's slice for the smaller categories grouped together
       rest: "bg-muted-foreground",
     },
   },
@@ -173,7 +171,7 @@ export const categoryStrokeVariants = cva("", {
   },
 });
 
-// The icon in its color on a 15% tint of it: the icon passes 3:1 on the tint in both themes
+// The icon passes 3:1 on its 15% tint in both themes
 export const categoryTileVariants = cva(
   "flex shrink-0 items-center justify-center rounded-xl [&_svg]:shrink-0",
   {

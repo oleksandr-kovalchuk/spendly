@@ -175,13 +175,13 @@ export const TEXTS = {
 
 type TestInfo = { project: { name: string }; workerIndex: number };
 
-// One IP for every test would hit the sign-in rate limit
+// One shared IP would hit the sign-in rate limit
 export async function setRandomClientIp(context: BrowserContext) {
   const [a = 0, b = 0, c = 0] = crypto.getRandomValues(new Uint8Array(3));
   await context.setExtraHTTPHeaders({ "x-real-ip": `10.${a}.${b}.${c}` });
 }
 
-// allSettled: infinite, off-screen scroll-driven and cancelled animations never fulfil
+// allSettled: cancelled animations reject
 export async function waitForAnimations(page: Page) {
   await page.evaluate(() =>
     Promise.allSettled(
@@ -198,7 +198,7 @@ export async function waitForAnimations(page: Page) {
 
 export async function expectNoViolations(page: Page) {
   await expect(page).toHaveTitle(/\S/);
-  // axe would read the colors of running animations
+  // axe would read mid-animation colors
   await waitForAnimations(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
@@ -293,8 +293,6 @@ export async function openAccountMenu(page: Page, locale: Locale) {
 
 type TransactionType = keyof (typeof TEXTS)[Locale]["addButton"];
 
-// In the bottom navigation on phones, in the corner of Overview and Transactions on desktop:
-// one shows at a time
 export function addOpener(page: Page, locale: Locale) {
   return page.getByRole("button", { name: TEXTS[locale].addMenu, exact: true });
 }
@@ -341,7 +339,7 @@ export function newEmail(testInfo: TestInfo) {
   return `${testInfo.project.name}-${testInfo.workerIndex}-${crypto.randomUUID()}@example.com`;
 }
 
-// React adds `__reactProps$` keys to hydrated elements; clicks before that are lost
+// React adds `__reactProps$` keys on hydration
 async function waitForHydration(page: Page) {
   await expect
     .poll(() =>
@@ -399,13 +397,13 @@ export function recordViewTransitions() {
 
 export function viewTransitions(page: Page, reducedMotion: "no-preference" | "reduce") {
   const recorded = () =>
-    page.evaluate((): RecordedAnimation[] => Reflect.get(window, "viewTransitionAnimations"));
+    page.evaluate(() => Reflect.get(window, "viewTransitionAnimations") as RecordedAnimation[]);
 
   return {
-    // Emptied in place: the recorder keeps writing to this array
+    // Emptied in place: the recorder holds this array
     clear: () =>
       page.evaluate(() => {
-        const animations: RecordedAnimation[] = Reflect.get(window, "viewTransitionAnimations");
+        const animations = Reflect.get(window, "viewTransitionAnimations") as RecordedAnimation[];
         animations.length = 0;
       }),
     expectAnimation: async (name: string) => {

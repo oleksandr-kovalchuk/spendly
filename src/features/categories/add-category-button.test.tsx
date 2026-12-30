@@ -8,9 +8,12 @@ import en from "@/i18n/messages/en.json";
 import { Toaster } from "@/shared/ui/toast";
 import { stubMatchMedia } from "@/shared/lib/test-match-media";
 
+import type { createCategory as createCategoryAction } from "./create-category.action";
 import { AddCategoryButton } from "./add-category-button";
 
-const { createCategory } = vi.hoisted(() => ({ createCategory: vi.fn() }));
+const { createCategory } = vi.hoisted(() => ({
+  createCategory: vi.fn<typeof createCategoryAction>(),
+}));
 vi.mock("./create-category.action", () => ({ createCategory }));
 
 const ADD = "Add expense category";
@@ -20,7 +23,7 @@ function stubScreen(isDesktop: boolean) {
   stubMatchMedia(() => isDesktop);
 }
 
-// The sheet loads lazily: a first import here keeps the first test from waiting on the transform
+// Preloads the lazy sheet, so the first test doesn't wait for it
 beforeAll(async () => {
   await import("./add-category-sheet");
 });

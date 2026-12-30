@@ -11,7 +11,7 @@ type SendResult = { status: "sent" } | { status: "failed"; error: string } | { s
 
 const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : undefined;
 
-// The SDK returns errors instead of throwing, a timeout included
+// The SDK returns errors, timeouts included, instead of throwing
 export async function sendEmail(
   message: EmailMessage,
   idempotencyKey: string,

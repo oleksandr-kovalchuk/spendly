@@ -25,7 +25,7 @@ for (const locale of ["en", "uk"] as const) {
     await page.goto(`/${locale}/sign-in`);
     const footer = page.getByRole("contentinfo");
 
-    // The year is the build's, cached for a day, not the fixed E2E day (decision 0010)
+    // The build's year, not the fixed E2E day (decision 0010)
     await expect(footer).toContainText(/© \d{4} Spendly/);
     await footer.getByRole("link", { name: text.privacy }).click();
 

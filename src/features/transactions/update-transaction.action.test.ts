@@ -10,7 +10,6 @@ import { updateTransaction } from "./update-transaction.action";
 
 const { requestHeaders } = vi.hoisted(() => ({ requestHeaders: { current: new Headers() } }));
 vi.mock("next/headers", () => ({ headers: () => Promise.resolve(requestHeaders.current) }));
-vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 
 const RANGE = { from: "2026-03-01", to: "2026-03-31" };
 const MISSING_ID = "0198a8c0-0000-7000-8000-000000000000";

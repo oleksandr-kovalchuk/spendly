@@ -6,10 +6,14 @@ import type { ComponentProps } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
 
 import en from "@/i18n/messages/en.json";
+import type { authClient } from "@/shared/auth/auth-client";
 
 import { SignInForm } from "./sign-in-form";
 
-const { assign, signIn } = vi.hoisted(() => ({ assign: vi.fn(), signIn: vi.fn() }));
+const { assign, signIn } = vi.hoisted(() => ({
+  assign: vi.fn<Location["assign"]>(),
+  signIn: vi.fn<typeof authClient.signIn.email>(),
+}));
 
 vi.mock("@/shared/auth/auth-client", () => ({ authClient: { signIn: { email: signIn } } }));
 
@@ -58,7 +62,7 @@ test("a successful sign in loads the main page in full", async () => {
 });
 
 test("submit stays disabled, and focusable, until the request ends", async () => {
-  const { promise, resolve } = Promise.withResolvers<object>();
+  const { promise, resolve } = Promise.withResolvers<{ error: null }>();
   signIn.mockReturnValue(promise);
   const user = renderForm({ defaultEmail: "ann@example.com" });
   await user.type(screen.getByLabelText("Password"), "long-enough-password");

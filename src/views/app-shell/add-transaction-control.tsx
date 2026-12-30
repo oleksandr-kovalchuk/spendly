@@ -13,7 +13,7 @@ const menuSkeletonVariants = cva("", {
   variants: { placement: { corner: "size-14 rounded-2xl", bar: "size-12 rounded-full" } },
 });
 
-// Shared by the form and every Add button: the buttons wait for it, so a tap opens a ready form
+// The Add buttons wait for it, so a tap opens a ready form
 const getAddFormData = cache(async () => {
   const [today, categories] = await Promise.all([getToday(), getCategoryOptions()]);
   return { today, categories };

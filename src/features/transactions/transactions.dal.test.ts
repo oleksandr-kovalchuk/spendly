@@ -3,8 +3,9 @@ import { describe, expect, test, vi } from "vitest";
 
 import { createUser } from "@/shared/auth/test-user";
 import { listCategories } from "@/shared/categories/categories.dal";
-import { transactions } from "@/shared/db/app-schema";
+import { TRANSACTION_CATEGORY_FOREIGN_KEY, transactions } from "@/shared/db/app-schema";
 import { db } from "@/shared/db/client";
+import { violatesConstraint } from "@/shared/db/constraint-error";
 
 import {
   deleteTransaction,
@@ -170,7 +171,7 @@ describe("transactions", () => {
         occurredOn: "2026-03-10",
         amountKopecks: 100,
       }),
-    ).rejects.toThrow();
+    ).rejects.toSatisfy((error) => violatesConstraint(error, TRANSACTION_CATEGORY_FOREIGN_KEY));
   });
 
   test.each([0, -5, 100_000_000_000])("the database refuses the amount %i", async (amount) => {
@@ -183,7 +184,7 @@ describe("transactions", () => {
         occurredOn: "2026-03-10",
         amountKopecks: amount,
       }),
-    ).rejects.toThrow();
+    ).rejects.toSatisfy((error) => violatesConstraint(error, "transactions_amount_check"));
   });
 
   test("the database refuses a note over 200 characters", async () => {
@@ -197,7 +198,7 @@ describe("transactions", () => {
         amountKopecks: 100,
         note: "x".repeat(201),
       }),
-    ).rejects.toThrow();
+    ).rejects.toSatisfy((error) => violatesConstraint(error, "transactions_note_check"));
   });
 
   test("finds a transaction of the user", async () => {

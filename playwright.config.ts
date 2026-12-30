@@ -4,12 +4,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 import { TODAY } from "./e2e/today";
 
-// The tests read reset links from the server's database; CI sets DATABASE_URL in the job
+// The tests query the server's database; CI sets DATABASE_URL itself
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 const PORT = Number(process.env.PORT ?? 3210);
 
-// Runs against the production build: run `pnpm build` first
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -28,7 +27,7 @@ export default defineConfig({
     command: `pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}/en`,
     reuseExistingServer: !process.env.CI,
-    // No Resend key keeps emails in the outbox (.env doesn't override it); TODAY fixes today
+    // An empty key keeps emails in the outbox, whatever .env has
     env: { RESEND_API_KEY: "", E2E_TODAY: TODAY },
   },
 });

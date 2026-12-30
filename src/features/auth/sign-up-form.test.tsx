@@ -6,10 +6,14 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 import en from "@/i18n/messages/en.json";
 import uk from "@/i18n/messages/uk.json";
+import type { authClient } from "@/shared/auth/auth-client";
 
 import { SignUpForm } from "./sign-up-form";
 
-const { push, signUp } = vi.hoisted(() => ({ push: vi.fn(), signUp: vi.fn() }));
+const { push, signUp } = vi.hoisted(() => ({
+  push: vi.fn<(href: string) => void>(),
+  signUp: vi.fn<typeof authClient.signUp.email>(),
+}));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/shared/auth/auth-client", () => ({ authClient: { signUp: { email: signUp } } }));
@@ -54,7 +58,7 @@ test("a short password shows its error, and a long one is rejected as well", asy
   expect(await screen.findByText("The password must have at least 8 characters.")).toBeVisible();
   expect(signUp).not.toHaveBeenCalled();
 
-  // clear() leaves the focus in the field; typing 129 keys one by one takes seconds
+  // clear() keeps the focus for the paste; typing 129 keys takes seconds
   await user.clear(screen.getByLabelText("Password"));
   await user.paste("a".repeat(129));
   await user.click(screen.getByRole("button", { name: "Sign up" }));
@@ -88,7 +92,7 @@ test("valid values are sent, and the user moves to sign in with the email", asyn
 });
 
 test("submit stays disabled, and focusable, until the request ends", async () => {
-  const { promise, resolve } = Promise.withResolvers<object>();
+  const { promise, resolve } = Promise.withResolvers<{ error: null }>();
   signUp.mockReturnValue(promise);
   const user = renderForm();
   await fill(user, "ann@example.com", "long-enough-password");

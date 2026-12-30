@@ -7,7 +7,7 @@ import { RollingText } from "./rolling-text";
 
 type BalanceBarProps = { balanceKopecks: number; mood: number };
 
-// Hidden from screen readers and lets taps through: the balance card has the same data
+// aria-hidden: the balance card has the same data
 export function BalanceBar({ balanceKopecks, mood }: BalanceBarProps) {
   const t = useTranslations("Stats");
   const format = useFormatter();

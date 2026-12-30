@@ -1,8 +1,7 @@
-// For browser code: importing app-schema.ts would ship the ORM (see AGENTS.md)
+// For browser code: app-schema.ts would ship the ORM (see AGENTS.md)
 export const CATEGORY_TYPES = ["expense", "income"] as const;
 export type CategoryType = (typeof CATEGORY_TYPES)[number];
 
-// "other" is the default category of both types
 export const DEFAULT_CATEGORY_KEYS = [
   "food",
   "transport",
@@ -17,7 +16,6 @@ export const DEFAULT_CATEGORY_KEYS = [
 ] as const;
 export type DefaultCategoryKey = (typeof DEFAULT_CATEGORY_KEYS)[number];
 
-// The icons a user's own category can have; a default category's icon comes from its key
 export const CATEGORY_ICON_KEYS = [
   "tag",
   "coffee",
@@ -57,5 +55,5 @@ export const DEFAULT_CATEGORY_ICON = "tag" satisfies CategoryIconKey;
 
 export const MAX_CATEGORY_NAME_LENGTH = 40;
 export const MAX_NOTE_LENGTH = 200;
-// 999,999,999.99 hryvnias in kopecks, which needs a bigint
+// 999,999,999.99 hryvnias; needs a bigint
 export const MAX_AMOUNT_KOPECKS = 99_999_999_999;

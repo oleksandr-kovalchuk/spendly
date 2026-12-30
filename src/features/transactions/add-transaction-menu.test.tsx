@@ -7,13 +7,19 @@ import { beforeAll, beforeEach, expect, test, vi } from "vitest";
 import en from "@/i18n/messages/en.json";
 import { stubMatchMedia } from "@/shared/lib/test-match-media";
 
+import type { addTransaction as addTransactionAction } from "./add-transaction.action";
+import type { updateTransaction as updateTransactionAction } from "./update-transaction.action";
 import { AddTransactionMenu } from "./add-transaction-menu";
 import { AddTransactionProvider } from "./add-transaction-provider";
 import { AddTransactionSheetHost } from "./add-transaction-sheet-host";
 import type { CategoryOption } from "./category-option";
 
-vi.mock("./add-transaction.action", () => ({ addTransaction: vi.fn() }));
-vi.mock("./update-transaction.action", () => ({ updateTransaction: vi.fn() }));
+vi.mock("./add-transaction.action", () => ({
+  addTransaction: vi.fn<typeof addTransactionAction>(),
+}));
+vi.mock("./update-transaction.action", () => ({
+  updateTransaction: vi.fn<typeof updateTransactionAction>(),
+}));
 
 const CATEGORIES: CategoryOption[] = [
   {
@@ -32,7 +38,7 @@ const CATEGORIES: CategoryOption[] = [
   },
 ];
 
-// The sheet loads lazily: a first import here keeps the first test from waiting on the transform
+// Preloads the lazy sheet, so the first test doesn't wait for it
 beforeAll(async () => {
   await import("./add-transaction-sheet");
 });

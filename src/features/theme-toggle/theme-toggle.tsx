@@ -3,9 +3,9 @@
 import { cva } from "class-variance-authority";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
 import { useId, useSyncExternalStore } from "react";
 
+import { useTheme } from "@/shared/providers/use-theme";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { revealTheme } from "./reveal-theme";
@@ -25,15 +25,13 @@ const groupVariants = cva(
   { variants: { size: { compact: "h-7", labeled: "h-10 p-0.5" } } },
 );
 
-// The radio is visually hidden, so its label is the segment: checked, focused and hovered
 const optionVariants = cva(
   "inline-flex h-full cursor-pointer items-center justify-center gap-2 rounded-full font-medium text-foreground transition-colors hover:bg-accent has-checked:bg-primary has-checked:text-primary-foreground has-checked:hover:bg-primary has-focus-visible:ring-3 has-focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       size: {
         compact: "w-8",
-        // A narrow container (a phone's card) has room for the names only
-        labeled: "px-2.5 text-sm [&_svg]:hidden @sm:px-3 @sm:[&_svg]:block",
+        labeled: "px-2.5 text-sm @sm:px-3 [&_svg]:hidden @sm:[&_svg]:block",
       },
     },
   },
@@ -49,7 +47,7 @@ export function ThemeToggle({ size = "compact" }: { size?: Size }) {
   const t = useTranslations("Header");
   const name = useId();
   const { theme, setTheme } = useTheme();
-  // The stored theme is unknown on the server, so the options wait for hydration
+  // The server doesn't know the stored theme
   const isHydrated = useSyncExternalStore(
     subscribe,
     () => true,

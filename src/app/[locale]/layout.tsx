@@ -11,6 +11,7 @@ import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { routing } from "@/i18n/routing";
 import { APP_NAME } from "@/shared/lib/page-title";
 import { SITE_URL } from "@/shared/lib/site-url";
+import { THEME_SCRIPT } from "@/shared/lib/theme";
 import { BACKGROUND_DARK, BACKGROUND_LIGHT } from "@/shared/lib/theme-colors";
 import { AppProviders } from "@/shared/providers/app-providers";
 
@@ -68,11 +69,15 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
         geistSans.variable,
         geistMono.variable,
         unbounded.variable,
-        // Focus stays above the bottom navigation, or on desktop the floating Add button
+        // Keeps the focus above the floating navigation and Add button
         "h-full scroll-pb-24 antialiased",
       )}
       suppressHydrationWarning
     >
+      <head>
+        {/* oxlint-disable-next-line react/no-danger -- a constant string without user input */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider messages={clientMessages}>
           <AppProviders>

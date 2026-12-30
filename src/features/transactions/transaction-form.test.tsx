@@ -7,13 +7,16 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import en from "@/i18n/messages/en.json";
 import type { CategoryType } from "@/shared/db/app-constants";
 
+import type { addTransaction as addTransactionAction } from "./add-transaction.action";
+import type { updateTransaction as updateTransactionAction } from "./update-transaction.action";
 import type { CategoryOption } from "./category-option";
 import { TransactionForm } from "./transaction-form";
+import type { TransactionValues } from "./transaction-schema";
 import type { TransactionDto } from "./transactions.dal";
 
 const { addTransaction, updateTransaction } = vi.hoisted(() => ({
-  addTransaction: vi.fn(),
-  updateTransaction: vi.fn(),
+  addTransaction: vi.fn<typeof addTransactionAction>(),
+  updateTransaction: vi.fn<typeof updateTransactionAction>(),
 }));
 vi.mock("./add-transaction.action", () => ({ addTransaction }));
 vi.mock("./update-transaction.action", () => ({ updateTransaction }));
@@ -61,7 +64,9 @@ function categoryNames() {
     .map((radio) => radio.closest("label")?.textContent);
 }
 
-function renderForm(onSaved = vi.fn(), type: CategoryType = "expense") {
+type OnSaved = (values: TransactionValues) => void;
+
+function renderForm(onSaved = vi.fn<OnSaved>(), type: CategoryType = "expense") {
   render(
     <NextIntlClientProvider locale="en" messages={en}>
       <TransactionForm
@@ -88,7 +93,7 @@ test("a new expense has the default date, with the expense categories and no typ
 
 test("a new income shows the income categories and is sent as income", async () => {
   addTransaction.mockResolvedValue({});
-  const user = renderForm(vi.fn(), "income");
+  const user = renderForm(vi.fn<OnSaved>(), "income");
 
   expect(categoryNames()).toEqual(["Salary"]);
   expect(categoryGroup().getByRole("radio", { name: "Salary" })).toBeChecked();
@@ -113,7 +118,7 @@ test("a type without categories links to the Categories page and sends nothing",
         categories={CATEGORIES.filter((category) => category.type === "expense")}
         type="income"
         defaultDay="2026-03-10"
-        onSaved={vi.fn()}
+        onSaved={vi.fn<OnSaved>()}
       />
     </NextIntlClientProvider>,
   );
@@ -152,7 +157,7 @@ test("an empty amount shows its error and sends nothing", async () => {
 
 test("a valid form sends the values and closes", async () => {
   addTransaction.mockResolvedValue({});
-  const onSaved = vi.fn();
+  const onSaved = vi.fn<OnSaved>();
   const user = renderForm(onSaved);
   await user.type(screen.getByLabelText(/^Amount/), "125,50");
   await user.type(screen.getByLabelText(/^Note/), "lunch");
@@ -173,7 +178,7 @@ test("a valid form sends the values and closes", async () => {
 test("submit stays disabled, and focusable, until the request ends", async () => {
   const { promise, resolve } = Promise.withResolvers<object>();
   addTransaction.mockReturnValue(promise);
-  const onSaved = vi.fn();
+  const onSaved = vi.fn<OnSaved>();
   const user = renderForm(onSaved);
   await user.type(screen.getByLabelText(/^Amount/), "1");
   await user.click(screen.getByRole("button", { name: "Add" }));
@@ -193,7 +198,7 @@ test("a field error from the server is shown next to its field", async () => {
   addTransaction.mockResolvedValue({
     validationErrors: { amount: { _errors: ["amountTooLarge"] } },
   });
-  const onSaved = vi.fn();
+  const onSaved = vi.fn<OnSaved>();
   const user = renderForm(onSaved);
   await user.type(screen.getByLabelText(/^Amount/), "1");
   await user.click(screen.getByRole("button", { name: "Add" }));
@@ -232,7 +237,7 @@ test("a new default day replaces the date", () => {
         categories={CATEGORIES}
         type="expense"
         defaultDay={defaultDay}
-        onSaved={vi.fn()}
+        onSaved={vi.fn<OnSaved>()}
       />
     </NextIntlClientProvider>
   );
@@ -253,7 +258,7 @@ const STORED: TransactionDto = {
   category: { defaultKey: "salary", name: null, icon: null },
 };
 
-function renderEditForm(onSaved = vi.fn()) {
+function renderEditForm(onSaved = vi.fn<OnSaved>()) {
   render(
     <NextIntlClientProvider locale="en" messages={en}>
       <TransactionForm categories={CATEGORIES} transaction={STORED} onSaved={onSaved} />
@@ -285,11 +290,11 @@ describe("editing a transaction", () => {
 
   test("saves the changes with the id and closes", async () => {
     updateTransaction.mockResolvedValue({});
-    const onSaved = vi.fn();
+    const onSaved = vi.fn<OnSaved>();
     const user = renderEditForm(onSaved);
     await user.clear(screen.getByLabelText(/^Amount/));
     await user.type(screen.getByLabelText(/^Amount/), "10,5");
-    // The calendar's code loads on the first open, which can exceed findBy's 1 s default on a cold run
+    // The lazy calendar can take longer than findBy's 1 s default
     await user.click(dateButton());
     await user.click(
       await screen.findByRole("button", { name: "Saturday, March 7, 2026" }, { timeout: 5000 }),
@@ -313,7 +318,7 @@ describe("editing a transaction", () => {
 
   test("a missing transaction shows its error and stays open", async () => {
     updateTransaction.mockResolvedValue({ serverError: "transactionNotFound" });
-    const onSaved = vi.fn();
+    const onSaved = vi.fn<OnSaved>();
     const user = renderEditForm(onSaved);
     await user.click(screen.getByRole("button", { name: "Save" }));
 

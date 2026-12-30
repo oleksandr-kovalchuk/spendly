@@ -9,16 +9,15 @@ import { PrivacyLink } from "./privacy-link";
 import { ScreenMain } from "./screen-main";
 import { SessionSignOut } from "./session-sign-out";
 
-// Pages narrow their own content: the sign-in pages use the full width, the policy a reading column
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <>
-      {/* In the home screen app on a phone the top row starts below iOS's edge blur */}
+      {/* standalone: below iOS's edge blur */}
       <header>
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 lg:px-8 max-lg:standalone:pt-6">
           <HomeLink />
           <div className="ms-auto flex items-center gap-2">
-            {/* Keep it dynamic: a fully static shell loses the 404 page's title (E2E checks it) */}
+            {/* Keep it dynamic: a static shell loses the 404 page's title */}
             <Suspense fallback={null}>
               <SessionSignOut />
             </Suspense>

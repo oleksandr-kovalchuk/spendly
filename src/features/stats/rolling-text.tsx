@@ -1,14 +1,13 @@
 const DIGIT = /^\d$/;
 
-// CSS draws the characters; the caller puts the real value next to it
+// CSS draws the characters, so the caller adds the real value
 export function RollingText({ text }: { text: string }) {
-  // A formatted number has no characters outside one code point
   const chars = Array.from(text);
 
   return (
     <span aria-hidden="true">
       {chars.map((char, index) => {
-        // Counted from the end, so a digit keeps its place, and rolls, when the number grows
+        // From the end, so digits keep their place when the number grows
         const place = chars.length - index;
 
         return DIGIT.test(char) ? (

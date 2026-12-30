@@ -1,6 +1,6 @@
 # 0002: Ignore the picomatch audit advisory
 
-Status: accepted
+Status: closed; the advisory was withdrawn, and the ignore is removed
 
 ## Decision
 

@@ -4,7 +4,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-// An empty value counts as unset (emptyStringAsUndefined)
+// Empty counts as unset (emptyStringAsUndefined)
 async function loadSiteUrl(appUrl: string, productionHost: string) {
   vi.stubEnv("BETTER_AUTH_URL", appUrl);
   vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", productionHost);

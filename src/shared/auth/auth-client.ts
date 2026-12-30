@@ -5,7 +5,7 @@ type AuthResult = { error: AuthFailure | null };
 type PostResult = { error: AuthFailure } | { error: null; status: number; body: unknown };
 type SocialSignInResult = { error: AuthFailure } | { error: null; url: string };
 
-// Not a network response: the request itself failed (offline, blocked)
+// No response: offline or blocked
 const NETWORK_ERROR_STATUS = 0;
 const AUTH_BASE_PATH = "/api/auth";
 
@@ -21,7 +21,7 @@ function urlOf(body: unknown) {
   return typeof body.url === "string" ? body.url : undefined;
 }
 
-// Always JSON: Better Auth answers 415 to a POST without it, even one with nothing to send
+// Better Auth answers 415 to a POST without JSON, even an empty one
 async function postJson(path: string, body: Record<string, string>): Promise<PostResult> {
   let response: Response;
   try {
@@ -56,7 +56,7 @@ async function signInSocial(params: {
   return url ? { error: null, url } : { error: { status: result.status } };
 }
 
-// fetch, not Better Auth's client: ~14 KB less, and its rate limiter counts these (decision 0003)
+// Not Better Auth's client: ~14 KB less (decision 0003)
 export const authClient = {
   signIn: {
     email: (credentials: { email: string; password: string }) =>
@@ -68,7 +68,6 @@ export const authClient = {
       post("/sign-up/email", account),
   },
   signOut: () => post("/sign-out"),
-  // Same answer whether or not the email has an account
   requestPasswordReset: (request: { email: string; redirectTo: string }) =>
     post("/request-password-reset", request),
   resetPassword: (reset: { token: string; newPassword: string }) => post("/reset-password", reset),

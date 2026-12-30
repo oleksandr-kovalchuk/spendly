@@ -81,7 +81,7 @@ for (const locale of ["en", "uk"] as const) {
     await expect(expenses.getByRole("button", { name: `${text.rename} Groceries` })).toBeFocused();
     await expect(expenses.getByRole("listitem").filter({ hasText: text.food })).toHaveCount(0);
 
-    // Desktop has the Add button on Overview and Transactions only
+    // On desktop, Categories has no Add button
     await page.getByRole("link", { name: text.transactions, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/transactions$`));
     const addSheet = await openAddSheet(page, locale);

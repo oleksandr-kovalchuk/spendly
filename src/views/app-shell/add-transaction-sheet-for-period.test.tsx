@@ -10,12 +10,16 @@ import { AddTransactionProvider } from "@/features/transactions/add-transaction-
 import type { CategoryOption } from "@/features/transactions/category-option";
 import en from "@/i18n/messages/en.json";
 import { stubMatchMedia } from "@/shared/lib/test-match-media";
+import type { addTransaction as addTransactionAction } from "@/features/transactions/add-transaction.action";
+import type { updateTransaction as updateTransactionAction } from "@/features/transactions/update-transaction.action";
 
 import { AddTransactionSheetForPeriod } from "./add-transaction-sheet-for-period";
 
-vi.mock("@/features/transactions/add-transaction.action", () => ({ addTransaction: vi.fn() }));
+vi.mock("@/features/transactions/add-transaction.action", () => ({
+  addTransaction: vi.fn<typeof addTransactionAction>(),
+}));
 vi.mock("@/features/transactions/update-transaction.action", () => ({
-  updateTransaction: vi.fn(),
+  updateTransaction: vi.fn<typeof updateTransactionAction>(),
 }));
 
 const TODAY = "2026-03-10";
@@ -29,7 +33,7 @@ const CATEGORIES: CategoryOption[] = [
   },
 ];
 
-// The sheet loads lazily: a first import here keeps the first test from waiting on the transform
+// Preloads the lazy sheet, so the first test doesn't wait for it
 beforeAll(async () => {
   await import("@/features/transactions/add-transaction-sheet");
 });

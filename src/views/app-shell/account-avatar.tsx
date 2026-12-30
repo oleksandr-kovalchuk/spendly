@@ -5,7 +5,6 @@ const avatarVariants = cva(
   { variants: { size: { default: "size-8 text-sm", lg: "size-10 text-base" } } },
 );
 
-// Decorative: the email next to it names the account
 export function AccountAvatar({
   email,
   size = "default",

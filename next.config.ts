@@ -5,7 +5,6 @@ const isDevelopment = process.env.NODE_ENV === "development";
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  // next dev needs unsafe-eval
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
@@ -16,7 +15,7 @@ const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 const SECURITY_HEADERS = [
-  // A Report-Only policy blocks no framing
+  // Report-Only doesn't block framing
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   {
     key: "Content-Security-Policy-Report-Only",
@@ -40,6 +39,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   typedRoutes: true,
+  experimental: {
+    // Renovate updates Next
+    agentUpgrade: false,
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -55,7 +58,7 @@ const nextConfig: NextConfig = {
 const withNextIntl = createNextIntlPlugin({
   requestConfig: "./src/i18n/request.ts",
   experimental: {
-    // Compiled at build time, so the browser gets no message parser
+    // Compiled at build: no message parser in the browser
     messages: { path: "./src/i18n/messages", format: "json", locales: "infer", precompile: true },
   },
 });

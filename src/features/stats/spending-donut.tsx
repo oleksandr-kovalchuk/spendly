@@ -13,10 +13,10 @@ import type { RestSlice, SpendingItem } from "./spending-item";
 const RADIUS = 40;
 const STROKE = 10;
 const VISIBLE_GAP = 1.5;
-// A round cap reaches half the stroke past a segment's end, so the gap makes room for two
+// A round cap adds half the stroke past each end
 const CAP = (STROKE / 2 / (2 * Math.PI * RADIUS)) * RING_LENGTH;
 const GAP = CAP * 2 + VISIBLE_GAP;
-// Wider than an active segment's stroke-12, so the mask doesn't clip it
+// Wider than the active stroke-12, or the mask clips it
 const MASK_STROKE = STROKE + 4;
 
 const segmentVariants = cva(
@@ -38,7 +38,7 @@ type SpendingDonutProps = {
   onRestClick: () => void;
 };
 
-// aria-hidden with mouse-only clicks: the legend and Show all give the same data and actions
+// aria-hidden: the legend and Show all give the same data and actions
 export function SpendingDonut({
   items,
   rest,

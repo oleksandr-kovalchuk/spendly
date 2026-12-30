@@ -23,7 +23,6 @@ import {
 import { periodSearchParsers } from "./period-search";
 import { PERIOD_SWIPE_EVENT } from "./period-swipe-event";
 
-// Days have no time zone: they are formatted on the UTC calendar they are written on
 function usePeriodLabel(period: Period) {
   const format = useFormatter();
   const from = utcDateOf(period.from);
@@ -95,13 +94,13 @@ export function PeriodControl({ today }: { today: string }) {
     setIsMenuOpen(false);
   }
 
-  const onSwipe = useEffectEvent((event: Event) => {
+  const handleSwipe = useEffectEvent((event: Event) => {
     const step: unknown = event instanceof CustomEvent ? event.detail : undefined;
     if (step === 1 || step === -1) handleStep(step);
   });
   useEffect(() => {
-    window.addEventListener(PERIOD_SWIPE_EVENT, onSwipe);
-    return () => window.removeEventListener(PERIOD_SWIPE_EVENT, onSwipe);
+    window.addEventListener(PERIOD_SWIPE_EVENT, handleSwipe);
+    return () => window.removeEventListener(PERIOD_SWIPE_EVENT, handleSwipe);
   }, []);
 
   return (

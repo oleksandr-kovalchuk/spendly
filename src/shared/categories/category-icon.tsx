@@ -7,7 +7,6 @@ type CategoryIconProps = {
   size?: "default" | "sm";
 };
 
-// Decorative: the category's name always shows next to it
 export function CategoryIcon({ category, size }: CategoryIconProps) {
   const { icon: Icon, color } = categoryLook(category);
 

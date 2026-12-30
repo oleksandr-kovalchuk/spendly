@@ -12,6 +12,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Stack: [stack.md](docs/standards/nextjs/stack.md); before adding or setting up a library, read its section there and check [versions.json](docs/standards/nextjs/versions.json).
 - Rules: [.claude/rules/standards/](.claude/rules/standards/); Claude Code loads them, other agents read them there.
+- These files belong to this project (decision 0001): propose a change in them to the developer first.
+- `create` in these docs is the script that generated the project; the project doesn't have it.
 
 ## Project
 
@@ -19,7 +21,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - `pnpm dev`: the dev server; `pnpm build`, then `pnpm start`
 - `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm unused`: what CI runs; `pnpm format` fixes formatting
-- `pnpm standards check`: compares the project with the dev standards
 - `pnpm spec`: OpenSpec CLI; specs live in `openspec/`: propose (`/openspec-propose`), apply (`/openspec-apply-change`), archive (`/openspec-archive-change`); `pnpm spec validate --all` runs in CI
 
 ### Structure
@@ -30,7 +31,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ### Constraints
 
 - Node from `.nvmrc`, pnpm from `packageManager`; no npm or yarn
-- Never edit the copied standards: `.claude/rules/standards/`, `docs/standards/`, `config/standards/`, `.claude/hooks/standards/`
+- `pnpm test` and `git push` (its hook runs the tests) need Docker running
 
 ### Known pitfalls
 

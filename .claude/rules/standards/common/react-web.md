@@ -6,7 +6,7 @@ Rules shared by Next.js and React + Vite, on top of [react.md](react.md) and [ty
 
 - Layers depend in one direction: `app` (routing, providers) -> page composition -> `features` -> `shared`; features are composed at the page level, and the linter enforces the direction.
 - Basic UI components (shadcn/ui) live in `shared/ui`, customized there through the variant system, without wrappers in features.
-- `@base-ui/react` (or `radix-ui`), `class-variance-authority` and `lucide-react` stay even when `pnpm unused` reports them (in `ignoreDependencies` of `knip.json`): components that `shadcn add` writes later import them.
+- `@base-ui/react`, `class-variance-authority` and `lucide-react` stay even when `pnpm unused` reports them: add them to `ignoreDependencies` of `knip.json` instead of removing them, since components that `shadcn add` writes later import them.
 
 ## Components
 
@@ -31,6 +31,7 @@ Rules shared by Next.js and React + Vite, on top of [react.md](react.md) and [ty
 ## Forms
 
 - Field values live in the form library, not `useState`; a standalone input without submit (a toggle, or a search that isn't linkable) uses `useState`.
+- The submit button has Base UI's `focusableWhenDisabled`: with `disabled` alone, keyboard focus drops to `<body>` when the request starts.
 - A field error is linked to its input for screen readers (`aria-invalid`, `aria-describedby`).
 - Inputs have the correct `type`, `autocomplete` and `inputmode`.
 
@@ -38,8 +39,8 @@ Rules shared by Next.js and React + Vite, on top of [react.md](react.md) and [ty
 
 - Heavy components the first render doesn't need (editor, map, charts) are lazy-loaded.
 - Route and search params are validated before use: an invalid param leads to the 404 page, an invalid search param falls back to the default.
-- Routes are protected before render (route loader, proxy or server), not by a redirect from a component's `useEffect`.
-- Navigation goes through `Link` and the router API, not `window.location`, except logout: it ends with a full page load (`window.location.assign`), which clears the previous user's client state (query cache, stores, and the pages Next keeps in `Activity`).
+- Routes are protected before render (router middleware or server; a proxy check is only optimistic), not by a redirect from a component's `useEffect`.
+- Navigation goes through `Link` and the router API, not `window.location`, except where the browser starts or ends the session (sign-in, logout, account deletion): that ends with a full page load (`window.location.assign`), which clears the previous state (query cache, stores, the pages Next keeps in `Activity`, and the redirects to sign-in it prefetched).
 - There is a 404 page, and an unavailable resource renders it.
 
 ## Styles
@@ -57,7 +58,7 @@ Rules shared by Next.js and React + Vite, on top of [react.md](react.md) and [ty
 ## Performance
 
 - Core Web Vitals at the 75th percentile of real users, per route, on mobile and desktop: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1; field data is reported to monitoring or analytics.
-- Each route's initial JS (compressed) stays within a budget, 200 KB unless the project sets its own; CI checks it on the production build and fails the Pull Request when a route exceeds it.
+- Each route's initial JS (compressed) stays within a budget of 350 KB (decision 0012); CI's `pnpm lighthouse` checks it on the production build, signed-in screens included, and fails when a route exceeds it.
 - Images have explicit dimensions, a modern format (AVIF or WebP) and a size matching their container; images below the fold are lazy-loaded; the LCP image isn't lazy and has `fetchPriority="high"`.
 - Fonts are self-hosted and subset, with `font-display`; no third-party font CDNs.
 - Third-party scripts load deferred and never block rendering.
@@ -81,6 +82,10 @@ Rules shared by Next.js and React + Vite, on top of [react.md](react.md) and [ty
 - IDs for ARIA relationships come from `useId`.
 - Animations respect `prefers-reduced-motion`.
 
+## Testing
+
+- When a change touches a flow the E2E tests cover, `pnpm build` and `pnpm e2e` pass before it's pushed.
+
 ## Dates and Numbers
 
 - Dates and numbers are formatted with the current locale via `Intl` or the date library, not by hand.
@@ -88,7 +93,7 @@ Rules shared by Next.js and React + Vite, on top of [react.md](react.md) and [ty
 ## Security
 
 - Variables with the public prefix (`NEXT_PUBLIC_`, `VITE_`) are compiled into the client bundle: no secrets in them.
-- `dangerouslySetInnerHTML` only with HTML cleaned by the stack's sanitizer.
+- `dangerouslySetInnerHTML` only with HTML cleaned by the stack's sanitizer; each use ignores `react/no-danger` with a comment saying how its HTML is made safe.
 - User-supplied URLs in `href` and `src` are checked for `http` or `https`.
 - Permission checks in the UI are only for UX; the server authorizes every request.
 - Tokens never reach `localStorage`, `sessionStorage` or JS-readable cookies; browser storage holds only non-critical data (theme, UI settings).

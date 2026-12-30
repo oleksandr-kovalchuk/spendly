@@ -16,6 +16,5 @@ export const createCategory = authedAction
       returnValidationErrors(createCategorySchema, { name: { _errors: [result.error] } });
     }
 
-    // The pages read uncached data, so the router has to fetch it again
     refresh();
   });

@@ -7,15 +7,13 @@ import { createDefaultCategories } from "@/shared/categories/default-categories"
 import { categories, transactions } from "@/shared/db/app-schema";
 import { db } from "@/shared/db/client";
 
-// The balance is counted from the transactions, so it becomes zero with them
 export async function deleteAllTransactions(userId: string) {
   await db.delete(transactions).where(eq(transactions.userId, userId));
 }
 
-// Recreating the defaults drops the names the user gave them and brings back deleted ones
 export async function resetToDefaults(userId: string) {
   await db.transaction(async (tx) => {
-    // The defaults' names come back, so a concurrent name check waits for them
+    // The defaults' names come back, so concurrent name checks must wait
     await lockCategoryNames(tx, userId);
     await tx.delete(transactions).where(eq(transactions.userId, userId));
     await tx.delete(categories).where(eq(categories.userId, userId));

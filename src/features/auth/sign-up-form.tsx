@@ -32,7 +32,7 @@ export function SignUpForm() {
 
   async function handleSubmit({ email, password }: SignUpValues) {
     setFormError(undefined);
-    // Better Auth requires a name, and the app has none
+    // Better Auth requires a name
     const { error } = await authClient.signUp.email({ email, password, name: "" });
     if (!error) {
       const query = new URLSearchParams({ email, registered: "1" });

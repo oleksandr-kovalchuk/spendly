@@ -22,7 +22,6 @@ type SpendingTrendProps = {
   biggest?: { amountKopecks: number; label: string };
 };
 
-// An empty bar keeps a sliver, so the bars read as a timeline
 const MIN_BAR_SHARE = 0.04;
 
 const BAR_DATE = {
@@ -30,7 +29,6 @@ const BAR_DATE = {
   year: { month: "long", year: "numeric" },
 } as const;
 
-// Hovered, only the bar itself is outlined, at its own height
 const barVariants = cva(
   "w-full rounded-sm transition-[opacity,box-shadow] group-hover:ring-2 group-hover:ring-aurora-foreground",
   {

@@ -2,7 +2,6 @@ import * as z from "zod/mini";
 
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/shared/auth/password-rules";
 
-// Messages are codes: the forms translate them
 const email = z.email({ error: "emailInvalid" });
 
 const newPassword = z

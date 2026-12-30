@@ -58,7 +58,7 @@ export function DeleteTransactionButton({
   });
   const error = result.serverError === "transactionNotFound" ? "transactionNotFound" : "unknown";
 
-  // On unmount, once the redirect's view transition ends: a toast during it makes React skip it
+  // Toast on unmount, after the view transition (see AGENTS.md)
   useEffect(
     () => () => {
       if (isDeletingRef.current) toast.add({ type: "success", title: t("toast.deleted") });

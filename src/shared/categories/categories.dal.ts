@@ -17,7 +17,6 @@ export type CategoryDto = {
   icon: CategoryIconKey | null;
 };
 
-// Defaults keep their listed order, then the user's own categories in creation order
 function defaultRank({ type, defaultKey }: CategoryDto) {
   const rank = DEFAULT_CATEGORIES.findIndex(
     (category) => category.type === type && category.defaultKey === defaultKey,
@@ -25,7 +24,7 @@ function defaultRank({ type, defaultKey }: CategoryDto) {
   return rank === -1 ? DEFAULT_CATEGORIES.length : rank;
 }
 
-// No list means the user deleted every category, so the defaults aren't created again here
+// An empty list is the user's choice: don't recreate the defaults
 export async function listCategories(): Promise<CategoryDto[]> {
   const { id: userId } = await requireUser();
   const found = await db

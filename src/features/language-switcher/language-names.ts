@@ -10,7 +10,7 @@ export const OTHER_LOCALE = {
   uk: "en",
 } as const satisfies Record<Locale, Locale>;
 
-// "UA", not "UK": the language code reads as the United Kingdom
+// Not "UK", which reads as the United Kingdom
 export const LANGUAGE_CODES = {
   en: "EN",
   uk: "UA",

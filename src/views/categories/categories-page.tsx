@@ -12,7 +12,6 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { PageHeading } from "@/shared/ui/page-heading";
 import { PageTransition } from "@/views/app-shell/page-transition";
 
-// Both lists render from one pair of queries
 const getCategories = cache(async () => {
   const [categories, transactionCounts] = await Promise.all([
     listCategories(),
@@ -29,7 +28,7 @@ async function CategoryList({ type }: { type: CategoryType }) {
   const ofType = categories.filter((category) => category.type === type);
   if (ofType.length === 0) return <p className="text-muted-foreground">{t("list.empty")}</p>;
 
-  // A deleted Other comes back under its translated name when transactions move to it
+  // A deleted Other comes back when transactions move to it
   const other = ofType.find((category) => category.defaultKey === "other");
   const otherLabel = other ? categoryLabel(other, t) : t("defaults.other");
 
@@ -70,7 +69,7 @@ function CategorySection({ heading, action, children }: CategorySectionProps) {
       <Card>
         <CardHeader className="items-center">
           <CardTitle>
-            {/* Focus lands here after a delete removes the focused row */}
+            {/* Gets the focus after a delete */}
             <h2 id={headingId} tabIndex={-1} className="outline-none">
               {heading}
             </h2>

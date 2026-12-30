@@ -10,10 +10,10 @@ import { stubMatchMedia } from "@/shared/lib/test-match-media";
 import { SpendingBreakdown } from "./spending-breakdown";
 import type { SpendingItem } from "./spending-item";
 
-const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+const { push } = vi.hoisted(() => ({ push: vi.fn<(href: string) => void>() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-// The sheet loads lazily: a first import here keeps the first test from waiting on the transform
+// Preloads the lazy sheet, so the first test doesn't wait for it
 beforeAll(async () => {
   await import("./category-list-sheet");
 });
@@ -95,7 +95,7 @@ test("hovering a category in the legend shows it in the chart's middle until the
 
 test("a segment of the chart opens its category's transactions", async () => {
   const user = renderBreakdown();
-  // The chart is aria-hidden: no role query reaches it
+  // aria-hidden: no role query reaches it
   const [food] = document.querySelectorAll("svg g circle");
   if (!food) throw new Error("The chart has no segments");
 
@@ -142,7 +142,6 @@ test("categories past the top five stay grouped, and Show all lists every one in
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
   expect(showAll).toHaveFocus();
-  // The card keeps its height
   expect(rowNames()).toHaveLength(6);
 });
 

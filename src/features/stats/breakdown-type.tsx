@@ -6,7 +6,7 @@ import type { CategoryType } from "@/shared/db/app-constants";
 
 import { BreakdownTypeContext, useBreakdownType } from "./breakdown-type-context";
 
-// Context, not lifted props: the totals card and its trends stay server components
+// Context keeps the totals card and its trends server components
 export function BreakdownTypeProvider({ children }: { children: ReactNode }) {
   const [type, setType] = useState<CategoryType>("expense");
 

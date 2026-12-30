@@ -13,7 +13,6 @@ type CategorySheetProps = {
   children: ReactNode;
 };
 
-// The name field takes the focus, its text selected so typing replaces a name being changed
 export function CategorySheet({ children, ...sheetProps }: CategorySheetProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
 

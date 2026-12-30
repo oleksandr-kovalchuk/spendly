@@ -7,7 +7,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // White text passes 4.5:1 on every stop of the gradient, brightened on hover too
+        // White passes 4.5:1 on every gradient stop, on hover too
         default:
           "bg-aurora-button text-aurora-foreground shadow-aurora-sm hover:brightness-110 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         outline:
@@ -17,7 +17,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        // text-background keeps 4.5:1 in both themes, hover included
+        // text-background keeps 4.5:1 in both themes, on hover too
         expense:
           "bg-expense text-background hover:brightness-95 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         income:

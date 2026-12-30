@@ -6,7 +6,7 @@ for (const locale of ["en", "uk"] as const) {
   }) => {
     await page.goto(`/${locale}/sign-in`);
 
-    // Twice (shell + streamed page); the host is metadataBase, not the test server
+    // Twice: in the shell and in the streamed page
     const canonical = page.locator('head link[rel="canonical"]');
     await expect(canonical.first()).toBeAttached();
     for (const link of await canonical.all()) {

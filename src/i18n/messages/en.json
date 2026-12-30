@@ -16,6 +16,7 @@
     "signOut": "Sign out",
     "signOutFailed": "Sign out failed, try again",
     "account": "Account",
+    "accountOf": "<label>Account:</label> {email}",
     "settings": "Settings",
     "nav": "Main",
     "screens": {
@@ -316,8 +317,8 @@
       "transactionNotFound": "This transaction no longer exists. Reload the page."
     },
     "list": {
-      "dayIncome": "The day's income:",
-      "dayExpenses": "The day's expenses:",
+      "dayIncome": "<label>The day's income:</label> {amount}",
+      "dayExpenses": "<label>The day's expenses:</label> {amount}",
       "empty": "No transactions in this period.",
       "loadFailed": "We could not load your transactions.",
       "retry": "Try again"

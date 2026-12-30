@@ -42,7 +42,7 @@ async function SignInContent({ searchParams }: { searchParams: Promise<unknown> 
 
   const parsed = searchParamsSchema.parse(params);
 
-  // Next keeps a visited sign-in page mounted, so a new email needs a fresh form
+  // Next keeps the page mounted, so a new email resets the form
   return (
     <SignInForm
       key={parsed.email ?? ""}
@@ -93,7 +93,7 @@ export async function SignInPage({ searchParams }: { searchParams: Promise<unkno
             {t("noAccount")}{" "}
             <Link
               href={`/${locale}/sign-up`}
-              className="text-foreground underline underline-offset-4"
+              className="inline-flex min-h-6 items-center text-foreground underline underline-offset-4"
             >
               {t("signUpLink")}
             </Link>

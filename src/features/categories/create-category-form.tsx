@@ -22,7 +22,7 @@ export function CreateCategoryForm({ type, onSaved }: CreateCategoryFormProps) {
   const nameErrorMessage = useNameErrorMessage();
   const [hasFailed, setHasFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
-  // Validating the name on blur would flag it whenever focus passes through to the icons
+  // onBlur would flag the name when focus moves to the icons
   const form = useForm<OwnCategoryValues>({
     resolver: zodResolver(ownCategorySchema),
     mode: "onSubmit",
@@ -32,7 +32,7 @@ export function CreateCategoryForm({ type, onSaved }: CreateCategoryFormProps) {
   const { errors } = useFormState({ control: form.control });
   const nameError = errors.name?.message;
 
-  // Close in the commit that shows the new category (see TransactionForm)
+  // Close in the action's transition (see AGENTS.md)
   function handleSubmit(values: OwnCategoryValues) {
     setHasFailed(false);
 

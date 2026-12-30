@@ -82,7 +82,6 @@ test("Google sign-in without a URL to open is a failure", async () => {
   expect(await authClient.signIn.social(GOOGLE_SIGN_IN)).toEqual({ error: { status: 200 } });
 });
 
-// Better Auth answers 415 to a POST without a JSON content type, even one with nothing to send
 test("sign-out posts an empty JSON body", async () => {
   respondWith(Response.json({ success: true }));
 
@@ -153,7 +152,6 @@ test("account deletion posts the password", async () => {
   expect(jsonBodyOf(init)).toEqual({ password: "secret123" });
 });
 
-// A Google account has no password: Better Auth checks that its session is recent instead
 test("account deletion without a password posts an empty JSON body", async () => {
   respondWith(Response.json({ success: true, message: "User deleted" }));
 

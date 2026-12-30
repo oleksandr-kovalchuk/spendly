@@ -6,12 +6,17 @@ import { expect, test, vi } from "vitest";
 import en from "@/i18n/messages/en.json";
 import uk from "@/i18n/messages/uk.json";
 
+import type { deleteTransaction as deleteTransactionAction } from "./delete-transaction.action";
 import { groupByDay } from "./group-by-day";
 import { TransactionList } from "./transaction-list";
 import type { TransactionDto } from "./transactions.dal";
 
-vi.mock("./delete-transaction.action", () => ({ deleteTransaction: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("./delete-transaction.action", () => ({
+  deleteTransaction: vi.fn<typeof deleteTransactionAction>(),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn<(href: string) => void>() }),
+}));
 
 const TRANSACTIONS: TransactionDto[] = [
   {
@@ -91,8 +96,8 @@ test("each day shows its income and expenses next to its date", () => {
 
   const totals = screen.getAllByRole("heading", { level: 2 }).map((day) => day.nextElementSibling);
   expect(totals.map((day) => day?.textContent)).toEqual([
-    `${en.Transactions.list.dayExpenses} -₴125.50`,
-    `${en.Transactions.list.dayIncome} +₴50,000.00${en.Transactions.list.dayExpenses} -₴1.00`,
+    "The day's expenses: -₴125.50",
+    "The day's income: +₴50,000.00The day's expenses: -₴1.00",
   ]);
 });
 

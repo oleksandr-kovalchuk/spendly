@@ -31,7 +31,7 @@ export function CategoryListSheet({
   const total = items.reduce((sum, item) => sum + item.amountKopecks, 0);
   const largest = items[0]?.amountKopecks ?? 0;
 
-  // In the navigation's transition: a close outside it can make React skip the page transition
+  // Closing outside the navigation's transition can make React skip it
   function handleNavigate() {
     startTransition(() => onOpenChange(false));
   }
@@ -67,7 +67,6 @@ export function CategoryListSheet({
                   })}
                 </span>
               </span>
-              {/* Starts under the label, past the swatch and its gap */}
               <span aria-hidden="true" className="ms-5 h-1.5 overflow-hidden rounded-full bg-muted">
                 <span
                   className={cn(

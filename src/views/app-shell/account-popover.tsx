@@ -18,8 +18,10 @@ export function AccountPopover({ email, children }: { email: string; children: R
       <PopoverTrigger className="flex h-13 w-full items-center gap-3 rounded-xl px-2.5 text-start text-sm font-medium transition-colors outline-none hover:bg-sidebar-accent focus-visible:ring-3 focus-visible:ring-ring aria-expanded:bg-sidebar-accent">
         <AccountAvatar email={email} />
         <span className="min-w-0 flex-1 truncate">
-          <span className="sr-only">{`${t("account")}: `}</span>
-          {email}
+          {t.rich("accountOf", {
+            email,
+            label: (chunks) => <span className="sr-only">{chunks}</span>,
+          })}
         </span>
         <ChevronsUpDownIcon aria-hidden className="size-4 shrink-0" />
       </PopoverTrigger>

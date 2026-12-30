@@ -37,7 +37,6 @@ function AccountControl({ placement }: { placement: Placement }) {
   );
 }
 
-// Only one bar and navigation is displayed per viewport: screen readers find one of each
 export async function AppShell({ children }: { children: ReactNode }) {
   const t = await getTranslations("Header");
 
@@ -54,7 +53,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* In the home screen app the top row starts below iOS's edge blur */}
+          {/* standalone: below iOS's edge blur */}
           <header className="lg:hidden">
             <div className="flex items-center gap-1 px-4 py-2 standalone:pt-6">
               <HomeLink />
@@ -63,7 +62,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
               </div>
             </div>
           </header>
-          {/* pb-28 keeps the content's end above the bottom navigation, or on desktop the Add button */}
+          {/* pb-28 clears the floating navigation and Add button */}
           <ScreenMain className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-4 pb-28 outline-none lg:px-8 lg:pt-8">
             {children}
             <ListScreenAction>
@@ -71,7 +70,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
             </ListScreenAction>
           </ScreenMain>
         </div>
-        {/* Nearly opaque, not a costly blur: labels keep contrast over the gradient card */}
+        {/* Nearly opaque: a blur is costly */}
         <nav
           aria-label={t("nav")}
           className="fixed inset-x-3 bottom-3 z-40 rounded-3xl bg-card/95 shadow-soft app-nav-anchor lg:hidden"

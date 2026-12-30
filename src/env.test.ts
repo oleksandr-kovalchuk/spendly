@@ -5,7 +5,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// An empty value counts as unset (emptyStringAsUndefined)
+// Empty counts as unset (emptyStringAsUndefined)
 async function loadEnv(google: { clientId?: string; clientSecret?: string }) {
   vi.stubEnv("GOOGLE_CLIENT_ID", google.clientId ?? "");
   vi.stubEnv("GOOGLE_CLIENT_SECRET", google.clientSecret ?? "");

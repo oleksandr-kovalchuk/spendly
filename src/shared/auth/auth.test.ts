@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi 
 import { categories, emailOutbox, transactions } from "@/shared/db/app-schema";
 import { db } from "@/shared/db/client";
 import { account, session, user, verification } from "@/shared/db/auth-schema";
+import { logger } from "@/shared/lib/logger";
 
 import { auth } from "./auth";
 
@@ -81,7 +82,7 @@ function base64Url(value: unknown) {
   return Buffer.from(JSON.stringify(value)).toString("base64url");
 }
 
-// Google's token endpoint answers the code exchange; Better Auth reads the profile from its ID token
+// Better Auth reads the profile from the ID token
 function fakeGoogleTokenEndpoint(profile: { sub: string; email: string }) {
   const idToken = [
     base64Url({ alg: "RS256", typ: "JWT" }),
@@ -252,7 +253,7 @@ describe("Google sign-in", () => {
     expect(await usersWithEmail(profile.email)).toHaveLength(1);
   });
 
-  // The app doesn't verify emails, so anyone could have signed up with this one
+  // Emails aren't verified, so anyone could have signed up with this one
   test("isn't linked to a password account with the same email", async () => {
     const email = uniqueEmail();
     await signUp(email);
@@ -268,6 +269,34 @@ describe("Google sign-in", () => {
       .where(and(eq(account.userId, existing?.id ?? ""), eq(account.providerId, "google")));
     expect(googleAccounts).toEqual([]);
   });
+});
+
+describe("logs", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // Better Auth logs an error that mentions a table as text
+  test.each(["person", "table"])(
+    "a failed query for %s-… is logged without the email",
+    async (name) => {
+      const email = `${name}-${uniqueEmail()}`;
+      const log = vi.spyOn(logger, "error").mockImplementation(() => {});
+      const query = db.$client.query.bind(db.$client);
+      vi.spyOn(db.$client, "query").mockImplementation((text: string, values: unknown[]) =>
+        values.includes(email)
+          ? Promise.reject(new Error("connection reset"))
+          : query(text, values),
+      );
+
+      const response = await signIn(email);
+
+      expect(response.status).toBe(500);
+      const messages = log.mock.calls.map(([, message]) => message);
+      expect(messages).toEqual([expect.stringMatching(/^Better Auth: /)]);
+      expect(messages.join()).not.toContain(email);
+    },
+  );
 });
 
 describe("rate limit", () => {
@@ -383,7 +412,7 @@ describe("delete account", () => {
     expect(await usersWithId(id)).toHaveLength(1);
   });
 
-  // Better Auth alone accepts a session from the last day instead of the password
+  // Better Auth alone would accept a session from the last day instead
   test("a password account needs its password, even right after signing in", async () => {
     const { id, cookie } = await signedInWithPassword();
 
@@ -430,7 +459,7 @@ describe("password reset", () => {
   const background: Promise<unknown>[] = [];
 
   beforeEach(() => {
-    // Better Auth hands the email to after(), which Next runs once the response is out
+    // Next runs after() once the response is out
     vi.mocked(after).mockImplementation((task) => {
       background.push(typeof task === "function" ? Promise.resolve().then(task) : task);
     });
@@ -459,7 +488,6 @@ describe("password reset", () => {
       .where(eq(emailOutbox.userId, userId));
   }
 
-  // What the emailed link carries; E2E reads it the same way
   async function resetTokenOf(email: string) {
     const [row] = await db
       .select({ identifier: verification.identifier })
@@ -486,7 +514,7 @@ describe("password reset", () => {
       const response = await requestReset(email);
 
       expect(response.status).toBe(200);
-      // Tests have no Resend key, so the email stays pending
+      // Pending: tests have no Resend key
       expect(await outboxOf(await userIdOf(email))).toEqual([
         { kind: "password_reset", locale: "uk", status: "pending" },
       ]);
@@ -503,7 +531,7 @@ describe("password reset", () => {
       expect(await unknown.json()).toEqual(await known.json());
     });
 
-    // The emailed link proves the email is theirs, so it can add a first password
+    // The emailed link proves ownership, so it can add a first password
     test("records an email for a Google-only account", async () => {
       const email = uniqueEmail();
       await signInWithGoogle({ sub: randomUUID(), email });

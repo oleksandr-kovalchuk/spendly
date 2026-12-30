@@ -9,7 +9,7 @@ import type { CategoryName } from "@/shared/categories/category-label";
 import { categories, transactions } from "@/shared/db/app-schema";
 import { db } from "@/shared/db/client";
 
-// The balance is carried over: all income minus all expenses up to the period's last day
+// The balance is all-time, up to the period's last day
 export type PeriodTotals = {
   incomeKopecks: number;
   expenseKopecks: number;
@@ -27,7 +27,6 @@ export type DayTotal = { day: string; amountKopecks: number };
 
 export type BiggestTransaction = { amountKopecks: number; category: CategoryName };
 
-// Inclusive `YYYY-MM-DD` days
 type Range = { from: string; to: string };
 
 function inRange(userId: string, range: Range) {
@@ -38,7 +37,7 @@ function inRange(userId: string, range: Range) {
   );
 }
 
-// pg returns the `sum` of a bigint as a string
+// pg returns a bigint `sum` as a string
 const sumOf = (condition: SQL) =>
   sql`coalesce(sum(${transactions.amountKopecks}) filter (where ${condition}), 0)`.mapWith(Number);
 
@@ -80,7 +79,7 @@ export async function listTotalsByCategory(range: Range): Promise<CategoryTotal[
   return rows.map(({ defaultKey, name, ...row }) => ({ ...row, category: { defaultKey, name } }));
 }
 
-// `cache` compares arguments by identity, so the range is passed as strings
+// `cache` compares by identity: strings, not a range object
 const totalsByDay = cache(
   async (from: string, to: string, type: CategoryType): Promise<DayTotal[]> => {
     const { id: userId } = await requireUser();

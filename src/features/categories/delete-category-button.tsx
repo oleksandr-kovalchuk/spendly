@@ -56,7 +56,7 @@ export function DeleteCategoryButton({
   // Other's transactions would have nowhere to go
   const isBlocked = isOther && transactionCount > 0;
 
-  // The delete's refresh unmounts this row: toast then, and focus the list heading, not the page start
+  // The refresh unmounts this row: toast then, and focus the list heading
   useEffect(
     () => () => {
       if (!isDeletingRef.current) return;
@@ -73,7 +73,6 @@ export function DeleteCategoryButton({
   }
 
   function handleOpenChange(open: boolean) {
-    // A request in flight can't be cancelled, so the dialog stays until it ends
     if (isPending) return;
     setIsOpen(open);
     reset();

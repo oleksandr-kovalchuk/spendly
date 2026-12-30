@@ -5,10 +5,14 @@ import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, expect, test, vi } from "vitest";
 
 import en from "@/i18n/messages/en.json";
+import type { authClient } from "@/shared/auth/auth-client";
 
 import { ResetPasswordForm } from "./reset-password-form";
 
-const { push, resetPassword } = vi.hoisted(() => ({ push: vi.fn(), resetPassword: vi.fn() }));
+const { push, resetPassword } = vi.hoisted(() => ({
+  push: vi.fn<(href: string) => void>(),
+  resetPassword: vi.fn<typeof authClient.resetPassword>(),
+}));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/shared/auth/auth-client", () => ({ authClient: { resetPassword } }));
@@ -34,8 +38,9 @@ async function submit(password: string) {
   await user.click(screen.getByRole("button", { name: "Save password" }));
 }
 
-function expectInvalidLink() {
-  expect(screen.getByRole("alert")).toHaveTextContent("This link is invalid or has expired.");
+const INVALID_LINK = "This link is invalid or has expired.";
+
+function expectNewLinkInsteadOfForm() {
   expect(screen.getByRole("link", { name: "Get a new link" })).toHaveAttribute(
     "href",
     "/en/forgot-password",
@@ -65,7 +70,8 @@ test("a new password is saved with the link's token, then sign-in opens with a n
 test("without a token the link is invalid", () => {
   renderForm();
 
-  expectInvalidLink();
+  expect(screen.getByRole("alert")).toHaveTextContent(INVALID_LINK);
+  expectNewLinkInsteadOfForm();
 });
 
 test("a used or expired token shows that the link is invalid", async () => {
@@ -73,7 +79,8 @@ test("a used or expired token shows that the link is invalid", async () => {
 
   await submit("a brand new password");
 
-  expectInvalidLink();
+  expect(screen.getByRole("alert")).toHaveTextContent(INVALID_LINK);
+  expectNewLinkInsteadOfForm();
   expect(push).not.toHaveBeenCalled();
 });
 

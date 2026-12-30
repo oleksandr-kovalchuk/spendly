@@ -485,7 +485,7 @@ test("the Overview's latest transactions are edited and deleted there", async ({
   );
   await expect(total(page, TEXTS.en.expensesTotal)).toHaveText(money("en", 45));
 
-  // On a phone the toast covers the row, and a pointer over it keeps it open
+  // On a phone the toast covers the row
   await expect(latest.getByRole("link", { name: /latest/ })).toBeFocused();
   await page.keyboard.press("Enter");
   sheet = page.getByRole("dialog", { name: TEXTS.en.editHeading });
@@ -748,7 +748,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await sheet.getByRole("button", { name: TEXTS.en.del, exact: true }).click();
     const confirm = page.getByRole("alertdialog", { name: TEXTS.en.deleteTitle });
     await expect(confirm).toBeVisible();
-    // Base UI's opening animation would make React skip the delete's view transition
+    // A running animation would make React skip the view transition
     await waitForAnimations(page);
     await confirm.getByRole("button", { name: TEXTS.en.del, exact: true }).click();
     await expect(item(page, "animated")).toHaveCount(0);

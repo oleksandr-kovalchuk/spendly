@@ -1,3 +1,5 @@
+import { utcDateOf } from "@/shared/lib/utc-date";
+
 const DAYS_PER_WEEK = 7;
 const MONDAY = 1;
 const A_MONDAY = "2024-01-01";
@@ -5,16 +7,12 @@ const SPENDING_LEVELS = ["low", "medium", "high", "top"] as const;
 
 export type SpendingLevel = "none" | (typeof SPENDING_LEVELS)[number];
 
-function dateOf(day: string) {
-  return new Date(`${day}T00:00:00Z`);
-}
-
 function dayOf(date: Date) {
   return date.toISOString().slice(0, "YYYY-MM-DD".length);
 }
 
 export function addDays(day: string, days: number) {
-  const date = dateOf(day);
+  const date = utcDateOf(day);
   date.setUTCDate(date.getUTCDate() + days);
   return dayOf(date);
 }
@@ -30,7 +28,7 @@ export function weekOfDays() {
 }
 
 export function weekColumnOf(day: string) {
-  return ((dateOf(day).getUTCDay() - MONDAY + DAYS_PER_WEEK) % DAYS_PER_WEEK) + 1;
+  return ((utcDateOf(day).getUTCDay() - MONDAY + DAYS_PER_WEEK) % DAYS_PER_WEEK) + 1;
 }
 
 export function spendingLevelOf(amountKopecks: number, maxKopecks: number): SpendingLevel {

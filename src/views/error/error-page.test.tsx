@@ -9,15 +9,15 @@ import en from "@/i18n/messages/en.json";
 import { ErrorPage } from "./error-page";
 
 test("retries when the user presses the button", async () => {
-  const retry = vi.fn();
+  const onRetry = vi.fn<() => void>();
   render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <ErrorPage retry={retry} />
+      <ErrorPage onRetry={onRetry} />
     </NextIntlClientProvider>,
   );
 
   expect(screen.getByRole("heading", { name: "Something went wrong" })).toBeInTheDocument();
   await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
 
-  expect(retry).toHaveBeenCalledOnce();
+  expect(onRetry).toHaveBeenCalledOnce();
 });

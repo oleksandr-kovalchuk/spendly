@@ -4,7 +4,6 @@ import { UNAUTHORIZED_ERROR } from "./authed-action";
 
 vi.mock("next/headers", () => ({ headers: () => Promise.resolve(new Headers()) }));
 
-// Server Actions live in `*.action.ts` files, all built on `authedAction`
 const actionModules = import.meta.glob<Record<string, unknown>>("/src/**/*.action.ts");
 const sourceFiles = import.meta.glob<string>("/src/**/*.ts", {
   query: "?raw",

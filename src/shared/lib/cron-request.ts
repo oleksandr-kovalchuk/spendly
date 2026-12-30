@@ -8,7 +8,7 @@ function digest(value: string) {
   return createHash("sha256").update(value).digest();
 }
 
-// Digests, since timingSafeEqual needs equal lengths
+// timingSafeEqual needs equal lengths
 export function isCronRequest(request: Request) {
   const authorization = request.headers.get("authorization");
   if (!env.CRON_SECRET || !authorization) return false;

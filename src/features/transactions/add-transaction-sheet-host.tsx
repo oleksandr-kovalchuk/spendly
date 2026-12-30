@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useAddTransaction } from "./add-transaction-context";
 import type { CategoryOption } from "./category-option";
 
-// Loads on the first open: the budget check counts every script the page loads, even after paint
+// Lazy: the JS budget counts every script the page loads
 const AddTransactionSheet = dynamic(
   () => import("./add-transaction-sheet").then((mod) => mod.AddTransactionSheet),
   { ssr: false },
@@ -13,7 +13,7 @@ const AddTransactionSheet = dynamic(
 
 type AddTransactionSheetHostProps = { defaultDay: string; categories: CategoryOption[] };
 
-// Focus returns to the opener; if it's gone, to <main>, or the sheet would focus its first control
+// With the opener gone, <main> gets the focus, not the sheet's first control
 export function AddTransactionSheetHost({ defaultDay, categories }: AddTransactionSheetHostProps) {
   const { isOpen, opener, onOpenChange } = useAddTransaction();
 

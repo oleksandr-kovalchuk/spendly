@@ -1,7 +1,6 @@
 const CALM_SHARE = 0.5;
 
-// Of the money at hand (the balance plus the period's spending), not of the period's income,
-// which often comes once a month
+// Not of the period's income, which often comes once a month
 export function spentShareOf(balanceKopecks: number, expenseKopecks: number) {
   const atHand = balanceKopecks + expenseKopecks;
   return atHand > 0 ? expenseKopecks / atHand : undefined;

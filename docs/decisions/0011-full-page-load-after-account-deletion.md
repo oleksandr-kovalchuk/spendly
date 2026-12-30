@@ -4,7 +4,7 @@ Status: accepted
 
 ## Decision
 
-After the account is deleted, the button calls `window.location.assign` to open the sign-in page. react-web.md, Routing allows it only for logout, so this is a deviation.
+After the account is deleted, the button calls `window.location.assign` to open the sign-in page. react-web.md, Routing allows it where the browser starts or ends the session.
 
 ## Why
 

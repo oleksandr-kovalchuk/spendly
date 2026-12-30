@@ -25,7 +25,7 @@ export const transactionSchema = z.object({
 export const addTransactionSchema = z.omit(transactionSchema, { type: true });
 
 export const updateTransactionSchema = z.extend(addTransactionSchema, { id: z.uuid() });
-// The list a delete returns to; the screen validates `period` and `date`, falling back to today
+// The list to return to; its screen validates `period` and `date`
 const listQueryValue = z.string().check(z.maxLength(LIST_QUERY_VALUE_MAX_LENGTH));
 const listQuerySchema = z.object({
   period: z.optional(listQueryValue),

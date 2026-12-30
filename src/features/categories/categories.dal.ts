@@ -24,7 +24,7 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const NAME_TAKEN = { isSaved: false, error: "nameTaken" } as const;
 const SAVED = { isSaved: true } as const;
 
-// The unique index can't see unrenamed defaults' translations; call under lockCategoryNames
+// The unique index can't see unrenamed defaults; call under lockCategoryNames
 async function hasDefaultNamed(
   tx: Transaction,
   userId: string,
@@ -70,7 +70,6 @@ function ownedBy(userId: string, categoryId: string) {
   return and(eq(categories.id, categoryId), eq(categories.userId, userId));
 }
 
-// Another user's category is the same as a missing one
 export async function updateCategory(
   userId: string,
   categoryId: string,
@@ -88,7 +87,6 @@ export async function updateCategory(
         return NAME_TAKEN;
       }
 
-      // A default category's icon comes from its key
       const icon = category.defaultKey === null ? input.icon : undefined;
       await tx
         .update(categories)
@@ -102,7 +100,7 @@ export async function updateCategory(
   }
 }
 
-// Creates the type's Other again when the user has deleted it
+// Recreates Other if the user deleted it
 async function otherCategoryId(tx: Transaction, userId: string, type: CategoryType) {
   await tx.insert(categories).values({ userId, type, defaultKey: "other" }).onConflictDoNothing();
   const [other] = await tx
@@ -119,10 +117,10 @@ async function otherCategoryId(tx: Transaction, userId: string, type: CategoryTy
   return other.id;
 }
 
-// Transactions move to the type's Other; Other itself is deleted only when empty
+// Moves the transactions to Other; Other itself must be empty
 export async function deleteCategory(userId: string, categoryId: string): Promise<DeleteResult> {
   return db.transaction(async (tx) => {
-    // The lock holds a transaction added to this category meanwhile, which then fails
+    // A concurrent insert into this category waits for the lock, then fails
     const [category] = await tx
       .select({ type: categories.type, defaultKey: categories.defaultKey })
       .from(categories)

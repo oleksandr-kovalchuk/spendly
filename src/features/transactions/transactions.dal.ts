@@ -35,7 +35,7 @@ export type UpdateResult =
 
 export type InsertResult = { isAdded: true } | { isAdded: false; error: "categoryNotFound" };
 
-// The foreign key refuses a category that is missing or another user's, even one deleted meanwhile
+// Also catches another user's category and one deleted meanwhile
 function isCategoryRefused(error: unknown) {
   return violatesConstraint(error, TRANSACTION_CATEGORY_FOREIGN_KEY);
 }
@@ -86,7 +86,6 @@ function toDto({
   };
 }
 
-// Inclusive `YYYY-MM-DD` days; a limit keeps the newest
 export async function listTransactions(
   filter: { from: string; to: string; categoryId?: string },
   limit?: number,

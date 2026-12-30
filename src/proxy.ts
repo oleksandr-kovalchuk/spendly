@@ -6,10 +6,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "@/i18n/routing";
 
 const handleI18n = createMiddleware(routing);
-// Paths after the locale; "" is the main page
+// Without the locale; "" is the main page
 const PRIVATE_PATHS = new Set(["", "transactions", "categories", "settings"]);
 
-// Optimistic only: it checks that a session cookie exists, and the pages check the session itself
+// Optimistic only: the pages check the session itself
 export function proxy(request: NextRequest) {
   const [locale, ...path] = request.nextUrl.pathname.split("/").filter(Boolean);
   const isPrivate = PRIVATE_PATHS.has(path.join("/"));

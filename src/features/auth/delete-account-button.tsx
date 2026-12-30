@@ -28,7 +28,6 @@ import { useFieldErrorMessage } from "./use-field-error-message";
 
 type Result = { status: "deleted" } | { status: "failed"; error: DeleteAccountError };
 
-// An account without a password (Google) confirms with its recent sign-in instead
 export function DeleteAccountButton({ hasPassword }: { hasPassword: boolean }) {
   const t = useTranslations("Auth");
   const messageOf = useFieldErrorMessage();
@@ -42,11 +41,10 @@ export function DeleteAccountButton({ hasPassword }: { hasPassword: boolean }) {
     defaultValues: { password: "" },
   });
   const { errors, isSubmitting } = useFormState({ control: form.control });
-  // The page is about to reload after a delete, so nothing may be pressed again
+  // Stays busy until the page reloads
   const isBusy = isSubmitting || result?.status === "deleted";
 
   function handleOpenChange(open: boolean) {
-    // A request in flight can't be cancelled, so the dialog stays until it ends
     if (isBusy) return;
     setIsOpen(open);
     setResult(undefined);
@@ -58,7 +56,7 @@ export function DeleteAccountButton({ hasPassword }: { hasPassword: boolean }) {
     const { error } = await authClient.deleteUser(hasPassword ? { password } : {});
     if (!error) {
       setResult({ status: "deleted" });
-      // A full page load drops everything the deleted user left in the client
+      // A full page load drops the user's client state
       window.location.assign(`/${locale}/sign-in?accountDeleted=1`);
       return;
     }

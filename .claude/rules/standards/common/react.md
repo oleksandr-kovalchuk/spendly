@@ -16,7 +16,7 @@ Rules shared by Next.js, React + Vite and React Native, on top of [typescript.md
 - Co-location: files live next to the code that uses them; code moves to `shared` only when a second feature needs it.
 - A feature doesn't import from another feature; the linter checks layer boundaries (on the web only for imports through the `@` alias) and import cycles.
 - Absolute imports via the `@` alias between modules (`paths` without `baseUrl`); relative imports within a feature.
-- A component file exports only components, since mixing breaks Fast Refresh; utilities and constants go in separate files. Generated UI components in `shared/ui` (shadcn/ui, React Native Reusables) keep their variant exports, such as `buttonVariants`.
+- A component file exports only components, since other exports can break Fast Refresh; utilities go in separate files, and constants too unless the stack's rules allow them. Generated UI components in `shared/ui` (shadcn/ui, React Native Reusables) keep their variant exports, such as `buttonVariants`, and route files keep the exports their router reads, such as Expo Router's `unstable_settings` and `ErrorBoundary`.
 - Similar but not identical code is extracted on the third copy when the copies change together; two similar copies are fine.
 - Generated code (API clients, database and translation types) goes in `src/shared/api/generated/` and isn't edited by hand.
 
@@ -31,8 +31,7 @@ Rules shared by Next.js, React + Vite and React Native, on top of [typescript.md
 - Type props directly, without `React.FC`.
 - Prefer composition via `children` and Compound Components.
 - Reuse logic with custom hooks and composition, not HOC / Render Props / Container-Presentational.
-- No index as `key` in lists with dynamic order.
-- No nested ternaries; use guard clauses / early returns.
+- No index as `key`.
 - `&&` rendering only with a boolean condition, not a number or string.
 - `ref` as a regular prop; no `forwardRef`.
 - `ref.current` is read or written only in handlers and effects, never during render.

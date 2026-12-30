@@ -12,7 +12,7 @@ function readTimeZoneCookie() {
   return entry ? decodeURIComponent(entry.slice(TIME_ZONE_COOKIE.length + 1)) : undefined;
 }
 
-// The server can't see the browser's time zone, so it reads it from this cookie to know "today"
+// The server needs the browser's time zone to know "today"
 export function TimeZoneSync() {
   const router = useRouter();
 
@@ -21,7 +21,7 @@ export function TimeZoneSync() {
     if (readTimeZoneCookie() === timeZone) return;
 
     document.cookie = `${TIME_ZONE_COOKIE}=${encodeURIComponent(timeZone)}; path=/; max-age=${COOKIE_MAX_AGE_SECONDS}; samesite=lax`;
-    // The page that just rendered used UTC
+    // The rendered page used UTC
     router.refresh();
   }, [router]);
 

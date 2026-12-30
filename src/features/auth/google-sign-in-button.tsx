@@ -28,7 +28,7 @@ export function GoogleSignInButton() {
         return;
       }
 
-      // Google's page is on another origin, which the router can't open
+      // Another origin: the router can't open it
       window.location.assign(result.url);
     });
   }
@@ -51,7 +51,7 @@ export function GoogleSignInButton() {
   );
 }
 
-// Google's branding guidelines require the multicolor "G" in its own colors, not theme tokens
+// Google's branding requires its own colors, not theme tokens
 function GoogleLogo() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">

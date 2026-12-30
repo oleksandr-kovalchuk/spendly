@@ -21,7 +21,7 @@ function post(path: string, body: unknown) {
       headers: {
         "content-type": "application/json",
         origin: ORIGIN,
-        // Each test user gets its own IP, so the sign-in rate limit never applies
+        // Own IP, so the sign-in rate limit never applies
         "x-real-ip": `10.${a}.${b}.${c}`,
       },
       body: JSON.stringify(body),
@@ -29,7 +29,7 @@ function post(path: string, body: unknown) {
   );
 }
 
-// Signs up through the real auth handler, so sign-up hooks run, and signs in
+// Through the real handler, so the sign-up hooks run
 export async function createUser() {
   const email = `${randomUUID()}@example.com`;
   await post("/sign-up/email", { email, password: PASSWORD, name: "" });

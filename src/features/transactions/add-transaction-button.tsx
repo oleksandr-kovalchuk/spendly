@@ -18,7 +18,7 @@ export function AddTransactionButton({ type }: { type: CategoryType }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const Icon = ICONS[type];
 
-  // An empty state's button can unmount while focused; only a layout effect's cleanup still sees it
+  // If focused on unmount, only a layout effect's cleanup still sees it
   useLayoutEffect(() => {
     const button = buttonRef.current;
     return () => {

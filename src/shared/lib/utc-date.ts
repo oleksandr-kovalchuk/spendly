@@ -1,4 +1,4 @@
-// A day has no time zone: a UTC midnight formatted in UTC shows the same day everywhere
+// A day has no zone: formatted in UTC, it's the same everywhere
 export const DAY_TIME_ZONE = "UTC";
 
 export function utcDateOf(day: string) {

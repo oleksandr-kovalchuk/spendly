@@ -9,11 +9,13 @@ import en from "@/i18n/messages/en.json";
 import { Toaster } from "@/shared/ui/toast";
 import { stubMatchMedia } from "@/shared/lib/test-match-media";
 
+import type { updateCategory as updateCategoryAction } from "./update-category.action";
+import type { deleteCategory as deleteCategoryAction } from "./delete-category.action";
 import { CategoryItem } from "./category-item";
 
 const { updateCategory, deleteCategory } = vi.hoisted(() => ({
-  updateCategory: vi.fn(),
-  deleteCategory: vi.fn(),
+  updateCategory: vi.fn<typeof updateCategoryAction>(),
+  deleteCategory: vi.fn<typeof deleteCategoryAction>(),
 }));
 vi.mock("./update-category.action", () => ({ updateCategory }));
 vi.mock("./delete-category.action", () => ({ deleteCategory }));
@@ -29,7 +31,7 @@ const FOOD = {
 } as const;
 const COFFEE = { ...FOOD, label: "Coffee", defaultKey: null, icon: "coffee" } as const;
 
-// The sheet loads lazily: a first import here keeps the first test from waiting on the transform
+// Preloads the lazy sheet, so the first test doesn't wait for it
 beforeAll(async () => {
   await import("./edit-category-sheet");
 });
@@ -40,7 +42,6 @@ beforeEach(() => {
   stubMatchMedia(() => true);
 });
 
-// The edit form opens in a sheet named by the button that opened it
 async function openSheet(user: ReturnType<typeof userEvent.setup>, name: string) {
   await user.click(screen.getByRole("button", { name }));
   const sheet = await screen.findByRole("dialog", { name });

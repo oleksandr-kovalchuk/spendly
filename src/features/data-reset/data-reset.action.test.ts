@@ -13,7 +13,6 @@ import { resetData } from "./reset-data.action";
 
 const { requestHeaders } = vi.hoisted(() => ({ requestHeaders: { current: new Headers() } }));
 vi.mock("next/headers", () => ({ headers: () => Promise.resolve(requestHeaders.current) }));
-vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 
 const DEFAULT_KEYS = DEFAULT_CATEGORIES.map(({ type, defaultKey }) => `${type}:${defaultKey}`);
 

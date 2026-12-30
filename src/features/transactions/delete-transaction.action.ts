@@ -9,7 +9,7 @@ import { listUrlOf } from "./list-url";
 import { deleteTransactionSchema } from "./transaction-schema";
 import { deleteTransaction as removeTransaction } from "./transactions.dal";
 
-// A refresh would 404 on the edit URL: replace it with the list, so Back doesn't reopen it
+// Not refresh(): it would 404 on the edit URL (see AGENTS.md)
 export const deleteTransaction = authedAction
   .inputSchema(deleteTransactionSchema)
   .action(async ({ parsedInput, ctx }) => {

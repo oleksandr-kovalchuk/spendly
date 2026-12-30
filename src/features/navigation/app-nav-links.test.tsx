@@ -22,7 +22,7 @@ beforeEach(() => {
   navigation.search = "";
 });
 
-// Stands in for the period control: another nuqs hook writing the same keys
+// Stands in for the period control
 function StepToOctober() {
   const [, setPeriod] = useQueryStates({ period: parseAsString, date: parseAsString });
   return (

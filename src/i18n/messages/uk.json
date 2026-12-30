@@ -16,6 +16,7 @@
     "signOut": "Вийти",
     "signOutFailed": "Не вдалося вийти, спробуйте ще раз",
     "account": "Обліковий запис",
+    "accountOf": "<label>Обліковий запис:</label> {email}",
     "settings": "Налаштування",
     "nav": "Основна навігація",
     "screens": {
@@ -316,8 +317,8 @@
       "transactionNotFound": "Цієї транзакції вже немає. Оновіть сторінку."
     },
     "list": {
-      "dayIncome": "Доходи за день:",
-      "dayExpenses": "Витрати за день:",
+      "dayIncome": "<label>Доходи за день:</label> {amount}",
+      "dayExpenses": "<label>Витрати за день:</label> {amount}",
       "empty": "У цьому періоді немає транзакцій.",
       "loadFailed": "Не вдалося завантажити ваші транзакції.",
       "retry": "Спробувати ще раз"

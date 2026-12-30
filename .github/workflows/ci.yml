@@ -33,28 +33,31 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/spendly
       BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else
       BETTER_AUTH_URL: http://localhost:3210
-      # Fake: E2E only checks where the Google button sends the browser
+      # Fake: E2E only checks the redirect to Google
       GOOGLE_CLIENT_ID: ci-only-google-client-id
       GOOGLE_CLIENT_SECRET: ci-only-google-client-secret
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # TruffleHog scans the new commits against their base
-      - uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
+          fetch-depth: 0 # TruffleHog compares with the base commit
+          persist-credentials: false
+      - uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
         with:
           extra_args: --results=verified,unknown
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-          install: false
+          require-lockfile: true
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
           key: ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
           restore-keys: ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-
-      - run: pnpm ci
-      - run: pnpm typecheck # runs next typegen, which type-aware lint needs
+      - run: pnpm typecheck
       - run: pnpm lint
+      - name: Check that every schema change has its migration
+        # drizzle-kit exits 0 even when it stops to ask
+        run: pnpm db:generate 2>&1 | tee /dev/stderr | grep -q "No schema changes"
       - run: pnpm test
       - run: pnpm unused
       - run: pnpm spec validate --all
@@ -62,5 +65,12 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
       - run: pnpm lighthouse
       - run: pnpm audit --prod --audit-level=high

@@ -60,7 +60,7 @@ export async function SignUpPage() {
             {t("hasAccount")}{" "}
             <Link
               href={`/${locale}/sign-in`}
-              className="text-foreground underline underline-offset-4"
+              className="inline-flex min-h-6 items-center text-foreground underline underline-offset-4"
             >
               {t("signInLink")}
             </Link>

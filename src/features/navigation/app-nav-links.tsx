@@ -34,7 +34,7 @@ const itemVariants = cva("", {
 });
 
 const linkVariants = cva(
-  "relative flex items-center outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:font-semibold [&_svg]:size-5 [&_svg]:shrink-0",
+  "relative flex items-center transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:font-semibold [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       layout: {

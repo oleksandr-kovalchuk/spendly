@@ -31,7 +31,6 @@ function label() {
   return screen.getByText((_, element) => element?.getAttribute("aria-live") === "polite");
 }
 
-// The type buttons and the current-period button sit in the menu the period's name opens
 async function openMenu(user: ReturnType<typeof userEvent.setup>, name = /^Choose period/) {
   await user.click(screen.getByRole("button", { name }));
 }
@@ -78,7 +77,6 @@ test("a swipe on the content steps the period like the arrows", async () => {
   });
 
   expect(label()).toHaveTextContent("Thursday, November 19, 2026");
-  // The URL is written a moment later
   await waitFor(() => expect(lastQuery()).toBe("?date=2026-11-19"));
 });
 

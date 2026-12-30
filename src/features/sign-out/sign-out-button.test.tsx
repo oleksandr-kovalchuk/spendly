@@ -5,10 +5,14 @@ import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, expect, test, vi } from "vitest";
 
 import en from "@/i18n/messages/en.json";
+import type { authClient } from "@/shared/auth/auth-client";
 
 import { SignOutButton } from "./sign-out-button";
 
-const { signOut, assign } = vi.hoisted(() => ({ signOut: vi.fn(), assign: vi.fn() }));
+const { signOut, assign } = vi.hoisted(() => ({
+  signOut: vi.fn<typeof authClient.signOut>(),
+  assign: vi.fn<Location["assign"]>(),
+}));
 
 vi.mock("@/shared/auth/auth-client", () => ({ authClient: { signOut } }));
 
@@ -38,7 +42,7 @@ test("signing out ends with a full page load of the sign-in page", async () => {
 });
 
 test("the button stays disabled, and focusable, until the request ends", async () => {
-  const { promise, resolve } = Promise.withResolvers<object>();
+  const { promise, resolve } = Promise.withResolvers<{ error: null }>();
   signOut.mockReturnValue(promise);
   const user = renderButton();
   await user.click(screen.getByRole("button", { name: "Sign out" }));

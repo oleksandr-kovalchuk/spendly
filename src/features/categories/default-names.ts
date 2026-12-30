@@ -5,7 +5,7 @@ import { DEFAULT_CATEGORY_KEYS, type DefaultCategoryKey } from "@/shared/db/app-
 
 const MESSAGES = { en, uk } satisfies Record<Locale, typeof en>;
 
-// A name can't match an unrenamed default's translation in any language: a switch would show two
+// In every language, or a switch would show two equal names
 export function defaultKeysNamed(name: string): DefaultCategoryKey[] {
   const wanted = name.toLowerCase();
 

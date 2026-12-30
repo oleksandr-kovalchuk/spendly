@@ -1,4 +1,61 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>peppernode/dev-standards//stacks/nextjs/renovate"]
+  "extends": ["config:best-practices"],
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": "1 day"
+  },
+  "lockFileMaintenance": {
+    "automerge": true,
+    "platformAutomerge": false
+  },
+  "packageRules": [
+    {
+      "description": "GitHub's auto-merge doesn't wait for checks that aren't required",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true,
+      "platformAutomerge": false
+    },
+    {
+      "description": "The lock file pins the versions",
+      "matchDepTypes": ["devDependencies"],
+      "rangeStrategy": "update-lockfile"
+    },
+    {
+      "matchDatasources": ["npm"],
+      "matchCurrentVersion": "<1.0.0",
+      "rangeStrategy": "pin"
+    },
+    {
+      "description": "Pinning changes no installed version",
+      "matchUpdateTypes": ["pin"],
+      "automerge": true,
+      "platformAutomerge": false
+    },
+    {
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit", "drizzle-seed", "drizzle-zod"],
+      "groupName": "drizzle",
+      "rangeStrategy": "pin"
+    },
+    {
+      "description": "Oxlint requires a matching oxlint-tsgolint",
+      "matchPackageNames": ["oxlint", "oxlint-tsgolint"],
+      "groupName": "oxlint"
+    },
+    {
+      "description": "The local and test database stays on the host's PostgreSQL major",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "The action pulls the latest scanner itself",
+      "matchPackageNames": ["trufflesecurity/trufflehog"],
+      "schedule": ["* * 1 * *"],
+      "automerge": true,
+      "platformAutomerge": false
+    }
+  ]
 }

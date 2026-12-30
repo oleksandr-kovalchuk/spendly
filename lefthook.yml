@@ -1,2 +1,23 @@
-extends:
-  - config/standards/nextjs/lefthook.yml
+pre-commit:
+  jobs:
+    - name: format
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    # Before lint, which needs next typegen's route types
+    - name: typecheck
+      exclude:
+        - "*.md"
+      run: pnpm typecheck
+    - name: lint
+      glob: "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"
+      run: pnpm exec oxlint --no-error-on-unmatched-pattern {staged_files}
+pre-push:
+  parallel: true
+  exclude:
+    - "*.md"
+  jobs:
+    # The whole project: a commit lints only its own files
+    - name: lint
+      run: pnpm lint
+    - name: test
+      run: pnpm test

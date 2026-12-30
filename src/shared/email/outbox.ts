@@ -16,7 +16,7 @@ type OutboxEmail = {
   maxPerHour: number;
 };
 
-// The count and the insert share a lock, so parallel requests can't pass the limit together
+// Locked, so parallel requests can't pass the limit together
 async function recordEmail({ userId, kind, locale, maxPerHour }: Omit<OutboxEmail, "message">) {
   return db.transaction(async (tx) => {
     await tx.execute(
@@ -41,7 +41,6 @@ async function recordEmail({ userId, kind, locale, maxPerHour }: Omit<OutboxEmai
   });
 }
 
-// Skipped past `maxPerHour` per user and kind; the row keeps only IDs and the status
 export async function sendOutboxEmail({ message, ...email }: OutboxEmail) {
   const id = await recordEmail(email);
   if (id === undefined) return undefined;
@@ -59,7 +58,7 @@ export async function sendOutboxEmail({ message, ...email }: OutboxEmail) {
   return id;
 }
 
-// Rows only serve the per-user limit and delivery checks, which look back an hour at most
+// The limit and delivery checks look back an hour at most
 export async function deleteOldOutboxEmails() {
   await db.delete(emailOutbox).where(lt(emailOutbox.createdAt, sql`now() - interval '1 day'`));
 }

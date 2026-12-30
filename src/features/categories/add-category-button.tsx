@@ -13,7 +13,7 @@ const AddCategorySheet = dynamic(
   { ssr: false },
 );
 
-// The visible "Add" starts the name, which says the type, so voice control finds it by what shows
+// The name starts with the visible "Add" for voice control
 export function AddCategoryButton({ type }: { type: CategoryType }) {
   const t = useTranslations("Categories");
   const [isOpen, setIsOpen] = useState(false);
@@ -37,7 +37,7 @@ export function AddCategoryButton({ type }: { type: CategoryType }) {
         <PlusIcon aria-hidden />
         {t("form.add")}
       </Button>
-      {/* Closing returns focus to this button, also where a tap doesn't focus it (Safari) */}
+      {/* finalFocus is explicit: Safari doesn't focus a tapped button */}
       {hasOpened ? (
         <AddCategorySheet
           type={type}

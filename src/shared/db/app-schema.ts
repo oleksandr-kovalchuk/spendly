@@ -37,7 +37,7 @@ const updatedAt = () =>
 export const CATEGORY_NAME_UNIQUE_INDEX = "categories_user_type_name_unique";
 export const TRANSACTION_CATEGORY_FOREIGN_KEY = "transactions_category_owner_fkey";
 
-// A default has a `defaultKey`, no name until renamed, and no icon (it comes from the key)
+// A default has a `defaultKey`, no name until renamed, and no icon
 export const categories = pgTable(
   "categories",
   {
@@ -54,12 +54,12 @@ export const categories = pgTable(
   },
   (table) => [
     index("categories_user_id_idx").on(table.userId),
-    // Lets a transaction reference its category together with its owner
+    // For the transactions' composite foreign key
     unique("categories_id_user_id_unique").on(table.id, table.userId),
     uniqueIndex("categories_user_default_key_unique")
       .on(table.userId, table.type, table.defaultKey)
       .where(sql`${table.defaultKey} is not null`),
-    // The builtin collation lowercases Cyrillic too, whatever the database's locale
+    // This collation lowercases Cyrillic whatever the database's locale
     uniqueIndex(CATEGORY_NAME_UNIQUE_INDEX)
       .on(table.userId, table.type, sql`lower(${table.name} collate "pg_c_utf8")`)
       .where(sql`${table.name} is not null`),
@@ -94,14 +94,14 @@ export const transactions = pgTable(
     updatedAt: updatedAt(),
   },
   (table) => [
-    // The category must belong to the same user, whatever the code does
+    // The category must belong to the same user
     foreignKey({
       columns: [table.categoryId, table.userId],
       foreignColumns: [categories.id, categories.userId],
       name: TRANSACTION_CATEGORY_FOREIGN_KEY,
     }),
     index("transactions_user_occurred_on_idx").on(table.userId, table.occurredOn.desc()),
-    // Serves the category's foreign key check, its delete and the per-category counts
+    // For the category's foreign key check and the per-category counts
     index("transactions_user_category_idx").on(table.userId, table.categoryId),
     check(
       "transactions_amount_check",
@@ -117,7 +117,7 @@ export const transactions = pgTable(
 const EMAIL_KINDS = ["password_reset"] as const;
 const EMAIL_STATUSES = ["pending", "sent", "failed"] as const;
 
-// One row per email: it limits emails per user and keeps the delivery status, never the link
+// For the per-user limit and delivery status; never holds the link
 export const emailOutbox = pgTable(
   "email_outbox",
   {
@@ -128,7 +128,7 @@ export const emailOutbox = pgTable(
     kind: text({ enum: EMAIL_KINDS }).notNull(),
     locale: text().notNull(),
     status: text({ enum: EMAIL_STATUSES }).notNull().default("pending"),
-    // Resend's error name when the send failed
+    // Resend's error name
     error: text(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

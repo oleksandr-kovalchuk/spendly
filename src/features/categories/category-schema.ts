@@ -6,7 +6,6 @@ import {
   MAX_CATEGORY_NAME_LENGTH,
 } from "@/shared/db/app-constants";
 
-// Messages are codes: the forms translate them
 const categoryNameSchema = z.object({
   name: z
     .string()
@@ -17,14 +16,13 @@ const categoryNameSchema = z.object({
     ),
 });
 
-// A user's own category: a default one has no icon to choose
 export const ownCategorySchema = z.extend(categoryNameSchema, {
   icon: z.enum(CATEGORY_ICON_KEYS),
 });
 
 export const createCategorySchema = z.extend(ownCategorySchema, { type: z.enum(CATEGORY_TYPES) });
 
-// No type: it never changes; the server ignores an icon sent for a default category
+// The type never changes; an icon for a default category is ignored
 export const updateCategorySchema = z.extend(categoryNameSchema, {
   id: z.uuid(),
   icon: z.optional(z.enum(CATEGORY_ICON_KEYS)),

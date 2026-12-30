@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-// Tailwind's `lg` breakpoint, where the sidebar replaces the bottom navigation
+// Tailwind's `lg`
 const DESKTOP_QUERY = "(width >= 64rem)";
 
 function subscribe(onChange: () => void) {
@@ -13,7 +13,7 @@ function isDesktop() {
   return window.matchMedia(DESKTOP_QUERY).matches;
 }
 
-// The server renders mobile first; a sheet is never open in the server HTML
+// A sheet is never open in the server HTML
 function isDesktopOnServer() {
   return false;
 }

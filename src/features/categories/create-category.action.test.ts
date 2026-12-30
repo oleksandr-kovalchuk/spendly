@@ -9,9 +9,7 @@ import { updateCategory } from "./update-category.action";
 
 const { requestHeaders } = vi.hoisted(() => ({ requestHeaders: { current: new Headers() } }));
 vi.mock("next/headers", () => ({ headers: () => Promise.resolve(requestHeaders.current) }));
-vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 
-// Returns the session cookie, to sign the user back in after another one
 async function signedIn() {
   const { cookie } = await createUser();
   requestHeaders.current = new Headers({ cookie });

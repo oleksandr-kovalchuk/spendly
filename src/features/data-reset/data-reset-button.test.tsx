@@ -7,11 +7,13 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import en from "@/i18n/messages/en.json";
 import { Toaster } from "@/shared/ui/toast";
 
+import type { clearTransactions as clearTransactionsAction } from "./clear-transactions.action";
+import type { resetData as resetDataAction } from "./reset-data.action";
 import { DataResetButton } from "./data-reset-button";
 
 const { clearTransactions, resetData } = vi.hoisted(() => ({
-  clearTransactions: vi.fn(),
-  resetData: vi.fn(),
+  clearTransactions: vi.fn<typeof clearTransactionsAction>(),
+  resetData: vi.fn<typeof resetDataAction>(),
 }));
 vi.mock("./clear-transactions.action", () => ({ clearTransactions }));
 vi.mock("./reset-data.action", () => ({ resetData }));

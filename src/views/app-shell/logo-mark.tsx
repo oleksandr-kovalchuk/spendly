@@ -1,4 +1,4 @@
-// app/icon.svg draws the same mark
+// Same mark as app/icon.svg
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" data-icon="inline-start" className={className}>

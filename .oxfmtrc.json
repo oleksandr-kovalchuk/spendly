@@ -2,7 +2,8 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "sortPackageJson": false,
   "sortTailwindcss": {
-    "stylesheet": "./src/app/globals.css"
+    "stylesheet": "./src/app/globals.css",
+    "functions": ["cn", "cva"]
   },
   "ignorePatterns": [
     "pnpm-lock.yaml",

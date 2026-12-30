@@ -19,7 +19,7 @@ export type CalendarDay = {
 };
 
 const LEGEND: SpendingLevel[] = ["none", "low", "medium", "high", "top"];
-// Written out, so Tailwind finds them
+// Tailwind needs whole class names
 const FIRST_COLUMNS = [
   "col-start-1",
   "col-start-2",
@@ -36,7 +36,7 @@ const WAVE_STEP_MS = 25;
 type DayFormat = Pick<Intl.DateTimeFormatOptions, "weekday" | "day" | "month" | "year">;
 
 const dayVariants = cva(
-  "flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg text-sm tabular-nums outline-none transition-[color,background-color,scale,box-shadow] duration-200 ease-out hover:shadow-soft focus-visible:ring-3 focus-visible:ring-ring motion-safe:hover:scale-105 @xl:aspect-auto @xl:h-16 @xl:items-start @xl:justify-between @xl:p-2",
+  "flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg text-sm tabular-nums transition-[color,background-color,scale,box-shadow] duration-200 ease-out outline-none hover:shadow-soft focus-visible:ring-3 focus-visible:ring-ring motion-safe:hover:scale-105 @xl:aspect-auto @xl:h-16 @xl:items-start @xl:justify-between @xl:p-2",
   {
     variants: {
       level: {
@@ -100,7 +100,6 @@ export function SpendingCalendar({ days }: { days: CalendarDay[] }) {
             const diagonal = Math.floor(cell / WEEK_LENGTH) + (cell % WEEK_LENGTH);
 
             return (
-              // Raised while hovered, or the grown day goes under the next one
               <li
                 key={day}
                 className={cn("relative hover:z-10", index === 0 && FIRST_COLUMNS[firstColumn])}

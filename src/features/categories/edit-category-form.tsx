@@ -35,7 +35,7 @@ export function EditCategoryForm({ id, label, defaultKey, icon, onDone }: EditCa
   const [isSaving, startSaving] = useTransition();
   const isDefault = defaultKey !== null;
   const currentIcon = icon ?? DEFAULT_CATEGORY_ICON;
-  // Validating on blur would flag the field when focus moves to the icons or the close button
+  // onBlur would flag the name when focus moves to the icons
   const form = useForm<OwnCategoryValues>({
     resolver: zodResolver(ownCategorySchema),
     mode: "onSubmit",
@@ -45,9 +45,9 @@ export function EditCategoryForm({ id, label, defaultKey, icon, onDone }: EditCa
   const { errors } = useFormState({ control: form.control });
   const nameError = errors.name?.message;
 
-  // Close in the commit that shows the change (see TransactionForm)
+  // Close in the action's transition (see AGENTS.md)
   function handleSubmit(values: OwnCategoryValues) {
-    // Saving an unchanged default would store its name and stop its translation
+    // Saving an unchanged default would stop its translation
     if (values.name === label && (isDefault || values.icon === currentIcon)) {
       onDone(false);
       return;

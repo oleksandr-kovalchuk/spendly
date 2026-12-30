@@ -21,7 +21,7 @@ export function revealTheme(origin: Element, applyTheme: () => void) {
   root.style.setProperty("--reveal-radius", `${radius}px`);
   root.classList.add(REVEAL_CLASS);
 
-  // flushSync runs next-themes' effect, so the new snapshot has the new theme
+  // flushSync runs ThemeProvider's effect before the snapshot
   const transition = document.startViewTransition(() => flushSync(applyTheme));
   void transition.finished.finally(() => root.classList.remove(REVEAL_CLASS));
 }

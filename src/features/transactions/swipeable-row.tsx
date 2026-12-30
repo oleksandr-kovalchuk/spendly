@@ -44,7 +44,7 @@ function buzz() {
   if ("vibrate" in navigator) navigator.vibrate(HAPTIC_MS);
 }
 
-// Physical left/right, not logical: the row follows the finger, not the text direction
+// Physical left/right: the row follows the finger
 export function SwipeableRow({
   editHref,
   editLabel,

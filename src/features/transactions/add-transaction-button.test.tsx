@@ -8,14 +8,20 @@ import en from "@/i18n/messages/en.json";
 import { Toaster } from "@/shared/ui/toast";
 import { stubMatchMedia } from "@/shared/lib/test-match-media";
 
+import type { addTransaction as addTransactionAction } from "./add-transaction.action";
+import type { updateTransaction as updateTransactionAction } from "./update-transaction.action";
 import { AddTransactionButton } from "./add-transaction-button";
 import { AddTransactionProvider } from "./add-transaction-provider";
 import { AddTransactionSheetHost } from "./add-transaction-sheet-host";
 import type { CategoryOption } from "./category-option";
 
-const { addTransaction } = vi.hoisted(() => ({ addTransaction: vi.fn() }));
+const { addTransaction } = vi.hoisted(() => ({
+  addTransaction: vi.fn<typeof addTransactionAction>(),
+}));
 vi.mock("./add-transaction.action", () => ({ addTransaction }));
-vi.mock("./update-transaction.action", () => ({ updateTransaction: vi.fn() }));
+vi.mock("./update-transaction.action", () => ({
+  updateTransaction: vi.fn<typeof updateTransactionAction>(),
+}));
 
 const CATEGORIES: CategoryOption[] = [
   {
@@ -38,7 +44,7 @@ function stubScreen(isDesktop: boolean) {
   stubMatchMedia(() => isDesktop);
 }
 
-// The sheet loads lazily: a first import here keeps the first test from waiting on the transform
+// Preloads the lazy sheet, so the first test doesn't wait for it
 beforeAll(async () => {
   await import("./add-transaction-sheet");
 });
@@ -84,7 +90,7 @@ describe.each([
     stubScreen(isDesktop);
   });
 
-  // A focused amount shows its error on blur and opens the phone's keyboard
+  // A focused amount errors on blur and opens the phone's keyboard
   test("the form opens with focus inside it, not on the amount", async () => {
     const { user } = renderButton();
     await user.click(screen.getByRole("button", { name: "Add expense" }));
@@ -168,7 +174,7 @@ test("closing moves focus to the screen when the button that opened the form is 
   await user.click(screen.getByRole("button", { name: "Add expense" }));
   await screen.findByRole("dialog", { name: "New expense" });
 
-  // An empty list's button goes away once the list has an item; the form stays open
+  // An empty list's button goes away with the first item
   rerender(<Screen hasButton={false} />);
   expect(screen.getByRole("dialog", { name: "New expense" })).toBeVisible();
   await user.keyboard("{Escape}");

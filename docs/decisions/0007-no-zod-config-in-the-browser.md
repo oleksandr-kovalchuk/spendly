@@ -4,7 +4,7 @@ Status: accepted
 
 ## Decision
 
-`src/instrumentation-client.ts`, which only ran `z.config({ jitless: true })`, is removed. The schemas the browser loads (the auth, category and transaction forms) use `zod/mini`. This deviates from stack.md, Forms / Validation ("`z.config({ jitless: true })` runs before any schema is created, in `src/instrumentation-client.ts`").
+`src/instrumentation-client.ts`, which only ran `z.config({ jitless: true })`, is removed. The schemas the browser loads (the auth, category and transaction forms) use `zod/mini`. stack.md, Forms / Validation asks for the same.
 
 ## Why
 

@@ -8,6 +8,7 @@ import { env } from "@/env";
 import { createDefaultCategories } from "@/shared/categories/default-categories";
 import { db } from "@/shared/db/client";
 import * as schema from "@/shared/db/auth-schema";
+import { logger, withoutQueryValues } from "@/shared/lib/logger";
 
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "./password-rules";
 import { sendResetPasswordEmail } from "./send-reset-password";
@@ -18,7 +19,7 @@ const AUTH_ATTEMPTS_PER_WINDOW = 10;
 const RESET_REQUESTS_PER_WINDOW = 3;
 const RESET_LINK_LIFETIME_SECONDS = 60 * 60;
 
-// Previews have no BETTER_AUTH_URL: their Vercel hosts are the base URL and trusted origins
+// Previews have no BETTER_AUTH_URL
 const previewOrigins = [env.VERCEL_BRANCH_URL, env.VERCEL_URL]
   .filter((host) => host !== undefined)
   .map((host) => `https://${host}`);
@@ -28,7 +29,6 @@ if (!baseURL) throw new Error("BETTER_AUTH_URL is not set");
 
 const trustedOrigins = env.BETTER_AUTH_URL ? [] : previewOrigins;
 
-// The env schema sets both keys or neither
 const google =
   env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
     ? { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }
@@ -44,7 +44,7 @@ function hasPasswordInBody(body: unknown) {
   return typeof body.password === "string" && body.password !== "";
 }
 
-// Better Auth skips the password for a day-old session; accounts with one must still give it
+// Better Auth skips the password for a session from the last day
 const requirePasswordToDelete = createAuthMiddleware(async (ctx) => {
   if (ctx.path !== "/delete-user" || hasPasswordInBody(ctx.body)) return;
 
@@ -67,7 +67,7 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   emailAndPassword: {
     enabled: true,
-    // Without it sign-up would reveal which emails already have an account
+    // Otherwise sign-up reveals existing emails
     autoSignIn: false,
     minPasswordLength: MIN_PASSWORD_LENGTH,
     maxPasswordLength: MAX_PASSWORD_LENGTH,
@@ -75,9 +75,9 @@ export const auth = betterAuth({
     resetPasswordTokenExpiresIn: RESET_LINK_LIFETIME_SECONDS,
     sendResetPassword: sendResetPasswordEmail,
   },
-  // Keep default requireLocalEmailVerified: with unverified emails, linking could hijack accounts
+  // Keep requireLocalEmailVerified's default, or linking could hijack accounts
   socialProviders: google ? { google } : {},
-  // The user's rows in the app's tables go with it: their foreign keys cascade
+  // Foreign keys delete the user's rows in the app's tables
   user: { deleteUser: { enabled: true } },
   hooks: { before: requirePasswordToDelete },
   rateLimit: {
@@ -96,14 +96,22 @@ export const auth = betterAuth({
       "/delete-user": { window: RATE_LIMIT_WINDOW_SECONDS, max: AUTH_ATTEMPTS_PER_WINDOW },
     },
   },
-  // Vercel overwrites this header with the client's address, so it can't be spoofed
+  // Vercel overwrites this header, so it can't be spoofed
   advanced: {
     ipAddress: { ipAddressHeaders: ["x-real-ip"] },
-    // After the response, so timing reveals nothing about the account (decision 0009)
+    // After the response, so timing reveals nothing (decision 0009)
     backgroundTasks: { handler: (task) => after(task) },
   },
   databaseHooks: {
     user: { create: { after: (created) => createDefaultCategories(created.id) } },
+  },
+  // Its other arguments can hold personal data
+  logger: {
+    log: (level, message, ...details: unknown[]) =>
+      logger[level](
+        { err: details.find((detail) => detail instanceof Error) },
+        `Better Auth: ${withoutQueryValues(String(message))}`,
+      ),
   },
   plugins: [nextCookies()],
 });

@@ -1,4 +1,4 @@
-// The surface needs `isolate`, or the -z-10 layer goes under its background
+// The parent needs `isolate`, or -z-10 goes under its background
 export function MoodLayer({ mood }: { mood: number }) {
   return (
     <span

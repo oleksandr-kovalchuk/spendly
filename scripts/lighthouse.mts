@@ -1,5 +1,5 @@
-// Run `pnpm build` and `pnpm db:migrate` and install Playwright's Chromium first
-// knip.json ignores @lhci/cli: Knip can't see `lhci` behind `pnpm exec`
+// Needs `pnpm build`, `pnpm db:migrate` and Playwright's Chromium
+// Knip can't see `lhci` behind `pnpm exec`, so knip.json ignores it
 import { spawn, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -10,8 +10,7 @@ import { join } from "node:path";
 import { chromium, type BrowserContext } from "@playwright/test";
 import { z } from "zod";
 
-// Playwright's port (BETTER_AUTH_URL in CI); the env module would demand unused secrets
-// oxlint-disable-next-line node/no-process-env
+// oxlint-disable-next-line node/no-process-env -- the env module would demand unused secrets
 const PORT = z.coerce.number().int().positive().default(3210).parse(process.env.PORT);
 const BASE_URL = `http://localhost:${PORT}`;
 const PUBLIC_PATHS = ["/en/sign-in", "/en/sign-up", "/en/forgot-password", "/en/reset-password"];
@@ -46,7 +45,7 @@ async function waitForServer() {
   throw new Error(`The server didn't start on ${BASE_URL}`);
 }
 
-// Chrome writes the port it picked to the profile, sometimes only after Playwright's launch returns
+// Chrome sometimes writes its port after Playwright's launch returns
 async function waitForDebuggingPort() {
   const deadline = Date.now() + DEBUGGING_PORT_TIMEOUT_MS;
   while (Date.now() < deadline) {
@@ -63,10 +62,10 @@ async function waitForDebuggingPort() {
   throw new Error("Chrome didn't report its debugging port");
 }
 
-// Via the browser's cookie store: Lighthouse's Cookie header skips the router's later requests
+// Not Lighthouse's Cookie header: it skips the router's later requests
 async function signInNewUser(context: BrowserContext) {
   const email = `lighthouse-${randomUUID()}@example.com`;
-  // Better Auth rejects a request with cookies from another origin
+  // Better Auth rejects cookies from another origin
   const headers = { Origin: BASE_URL };
   const signUp = await context.request.post(`${BASE_URL}/api/auth/sign-up/email`, {
     headers,
@@ -81,7 +80,6 @@ async function signInNewUser(context: BrowserContext) {
   if (!signIn.ok()) throw new Error(`Sign-in failed with ${signIn.status()}`);
 }
 
-// Lighthouse opens its pages in this browser, so they share its cookies
 function collect(paths: string[], debuggingPort: string, isAdditive: boolean) {
   const urls = paths.map((path) => `--url=${BASE_URL}${path}`);
   const additive = isAdditive ? ["--additive"] : [];
@@ -95,7 +93,7 @@ function collect(paths: string[], debuggingPort: string, isAdditive: boolean) {
   ]);
 }
 
-// A signed-in screen without a valid session redirects to sign-in, which would be measured instead
+// Without a valid session, sign-in would be measured instead
 async function checkNoRedirects() {
   const reports = (await readdir(REPORTS_DIR)).filter((name) => /^lhr-.*\.json$/.test(name));
   for (const name of reports) {
@@ -109,7 +107,7 @@ async function checkNoRedirects() {
   }
 }
 
-// Its own process group, so stopping it stops `next` too, not only `pnpm`
+// Own process group: stopping it stops `next` too
 const server: ChildProcess = spawn("pnpm", ["start", "--port", String(PORT)], {
   stdio: "inherit",
   detached: true,
@@ -118,7 +116,7 @@ const profileDir = await mkdtemp(join(tmpdir(), "lighthouse-profile-"));
 
 try {
   await waitForServer();
-  // A persistent context is the browser's default one, the context Lighthouse's pages open in
+  // Persistent: Lighthouse opens its pages in the default context
   const context = await chromium.launchPersistentContext(profileDir, {
     channel: "chromium",
     args: ["--remote-debugging-port=0"],

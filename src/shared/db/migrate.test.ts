@@ -19,7 +19,7 @@ async function withClient<T>(url: string, run: (client: Client) => Promise<T>) {
   }
 }
 
-// Two runs of the migration script in a new Node process take about 5 s under the full suite
+// Two runs take about 5 s under the full suite
 test(
   "migrations build the whole schema on an empty database, and run again without changes",
   {
@@ -33,7 +33,7 @@ test(
 
     try {
       const migrate = () =>
-        execFileAsync(process.execPath, ["scripts/migrate.mts"], {
+        execFileAsync(process.execPath, ["src/migrate.mts"], {
           env: { NODE_ENV: "test", DATABASE_URL: emptyDatabaseUrl.toString() },
         });
       await migrate();

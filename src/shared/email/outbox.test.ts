@@ -68,7 +68,7 @@ test("sends the email through Resend and marks it sent", async () => {
 
   expect(row).toEqual({ status: "sent", error: null });
   expect(request?.headers.get("authorization")).toBe("Bearer re_test_key");
-  // A repeated send of the same row can't deliver a second email
+  // A repeated send can't deliver twice
   expect(request?.headers.get("idempotency-key")).toBe(id);
   expect(await request?.json()).toMatchObject({
     from: "Spendly <onboarding@resend.dev>",
@@ -104,7 +104,7 @@ test("marks the email failed when Resend can't be reached", async () => {
 });
 
 test("without a key, keeps the email pending and sends nothing", async () => {
-  // An unexpected request fails the test: the server has no handlers and errors on unhandled ones
+  // MSW fails the test on any request
   const { row } = await send("");
 
   expect(row).toEqual({ status: "pending", error: null });

@@ -1,43 +1,18 @@
-import { randomUUID } from "node:crypto";
-
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-import { auth } from "./auth";
-import { authedAction, UNAUTHORIZED_ERROR } from "./authed-action";
+import { logger } from "@/shared/lib/logger";
+
+import { authedAction, UNAUTHORIZED_ERROR, UNKNOWN_ERROR } from "./authed-action";
 import { getCurrentUser, requireUser } from "./session";
+import { createUser } from "./test-user";
 
 const { requestHeaders } = vi.hoisted(() => ({ requestHeaders: { current: new Headers() } }));
 vi.mock("next/headers", () => ({ headers: () => Promise.resolve(requestHeaders.current) }));
-// Next's request APIs throw outside a request; the page's language comes from its URL
+// Throws outside a Next request
 vi.mock("next-intl/server", () => ({ getLocale: () => Promise.resolve("uk") }));
 
-const ORIGIN = "http://localhost:3000";
-
-async function signInAs(email: string) {
-  const body = { email, password: "correct horse battery" };
-  const headers = {
-    "content-type": "application/json",
-    origin: ORIGIN,
-    "x-real-ip": `10.9.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
-  };
-  await auth.handler(
-    new Request(`${ORIGIN}/api/auth/sign-up/email`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ ...body, name: "" }),
-    }),
-  );
-  const response = await auth.handler(
-    new Request(`${ORIGIN}/api/auth/sign-in/email`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(body),
-    }),
-  );
-  return response.headers.get("set-cookie")?.split(";")[0] ?? "";
-}
-
 beforeEach(() => {
+  vi.restoreAllMocks();
   requestHeaders.current = new Headers();
 });
 
@@ -53,10 +28,10 @@ describe("getCurrentUser", () => {
   });
 
   test("returns only the id and email of the signed-in user", async () => {
-    const email = `${randomUUID()}@example.com`;
-    requestHeaders.current = new Headers({ cookie: await signInAs(email) });
+    const { id, email, cookie } = await createUser();
+    requestHeaders.current = new Headers({ cookie });
 
-    expect(await getCurrentUser()).toEqual({ id: expect.any(String), email });
+    expect(await getCurrentUser()).toEqual({ id, email });
   });
 });
 
@@ -73,25 +48,37 @@ describe("authedAction", () => {
   });
 
   test("runs the action with the user from the session", async () => {
-    const email = `${randomUUID()}@example.com`;
-    requestHeaders.current = new Headers({ cookie: await signInAs(email) });
+    const { email, cookie } = await createUser();
+    requestHeaders.current = new Headers({ cookie });
 
     const result = await authedAction.action(({ ctx }) => Promise.resolve(ctx.user.email))();
 
     expect(result.data).toBe(email);
   });
+
+  test("answers an unexpected error with a code and logs the error", async () => {
+    const log = vi.spyOn(logger, "error").mockImplementation(() => {});
+    const error = new Error("the database is down");
+    const { cookie } = await createUser();
+    requestHeaders.current = new Headers({ cookie });
+
+    const result = await authedAction.action(() => Promise.reject(error))();
+
+    expect(result.serverError).toBe(UNKNOWN_ERROR);
+    expect(log).toHaveBeenCalledExactlyOnceWith({ err: error }, "A Server Action failed");
+  });
 });
 
 describe("requireUser", () => {
   test("returns the signed-in user", async () => {
-    const email = `${randomUUID()}@example.com`;
-    requestHeaders.current = new Headers({ cookie: await signInAs(email) });
+    const { id, email, cookie } = await createUser();
+    requestHeaders.current = new Headers({ cookie });
 
-    expect(await requireUser()).toEqual({ id: expect.any(String), email });
+    expect(await requireUser()).toEqual({ id, email });
   });
 
   test("without a session, sends to the sign-in page in the page's language", async () => {
-    // Next's redirect() throws an error whose digest holds the target
+    // redirect() throws an error whose digest holds the target
     await expect(requireUser()).rejects.toMatchObject({
       digest: expect.stringContaining(";/uk/sign-in;"),
     });

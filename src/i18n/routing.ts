@@ -3,7 +3,7 @@ import { defineRouting } from "next-intl/routing";
 export const routing = defineRouting({
   locales: ["en", "uk"],
   defaultLocale: "en",
-  // The language comes from the URL and the browser, so no cookie is set
+  // The URL and the browser give the language
   localeCookie: false,
 });
 

@@ -3,8 +3,6 @@ import { Client } from "pg";
 import { TODAY } from "./today";
 
 async function query<Row extends Record<string, unknown>>(text: string, values: unknown[]) {
-  // playwright.config.ts loads .env locally; CI sets it in the job
-  // oxlint-disable-next-line node/no-process-env
   const client = new Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
   try {

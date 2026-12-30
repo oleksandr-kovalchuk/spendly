@@ -16,7 +16,6 @@ import { resetPasswordSchema, type ResetPasswordValues } from "./auth-schemas";
 import { PasswordField } from "./password-field";
 import { useFieldErrorMessage } from "./use-field-error-message";
 
-// Better Auth's code for a reset token that is unknown, used or expired
 const INVALID_TOKEN = "INVALID_TOKEN";
 
 type Result = { status: "invalidLink" } | { status: "failed"; error: FormError };
@@ -65,7 +64,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
         <FieldError>{t("resetPassword.invalidLink")}</FieldError>
         <Link
           href={`/${locale}/forgot-password`}
-          className="text-sm text-foreground underline underline-offset-4"
+          className="inline-flex min-h-6 items-center justify-self-start text-sm text-foreground underline underline-offset-4"
         >
           {t("resetPassword.requestNewLink")}
         </Link>

@@ -7,9 +7,12 @@ import { beforeEach, expect, test, vi } from "vitest";
 import en from "@/i18n/messages/en.json";
 import { Toaster } from "@/shared/ui/toast";
 
+import type { deleteTransaction as deleteTransactionAction } from "./delete-transaction.action";
 import { DeleteTransactionButton } from "./delete-transaction-button";
 
-const { deleteTransaction } = vi.hoisted(() => ({ deleteTransaction: vi.fn() }));
+const { deleteTransaction } = vi.hoisted(() => ({
+  deleteTransaction: vi.fn<typeof deleteTransactionAction>(),
+}));
 vi.mock("./delete-transaction.action", () => ({ deleteTransaction }));
 
 const ID = "0198a8c0-0000-7000-8000-0000000000aa";
@@ -102,7 +105,7 @@ test("a failed request shows the unknown error", async () => {
   expect(await screen.findByText(en.Transactions.errors.unknown)).toBeVisible();
 });
 
-// The toast waits for the redirect to unmount the edit sheet with this button
+// The toast appears when the redirect unmounts the button
 function DeleteScreen({ hasButton }: { hasButton: boolean }) {
   return (
     <NextIntlClientProvider locale="en" messages={en}>
@@ -119,15 +122,7 @@ function DeleteScreen({ hasButton }: { hasButton: boolean }) {
   );
 }
 
-test.each([
-  ["a delete shows a toast once the button goes away", {}, true],
-  [
-    "a failed delete shows no toast when the button goes away",
-    { serverError: "transactionNotFound" },
-    false,
-  ],
-])("%s", async (_name, result, hasToast) => {
-  deleteTransaction.mockResolvedValue(result);
+async function deleteThenHideButton() {
   const user = userEvent.setup();
   const { rerender } = render(<DeleteScreen hasButton />);
   await user.click(screen.getByRole("button", { name: "Delete" }));
@@ -138,10 +133,19 @@ test.each([
   expect(screen.queryByText("Transaction deleted.")).not.toBeInTheDocument();
 
   rerender(<DeleteScreen hasButton={false} />);
-  const notifications = within(screen.getByRole("region", { name: "Notifications" }));
-  if (hasToast) {
-    expect(await notifications.findByText("Transaction deleted.")).toBeVisible();
-  } else {
-    expect(notifications.queryByText("Transaction deleted.")).not.toBeInTheDocument();
-  }
+  return within(screen.getByRole("region", { name: "Notifications" }));
+}
+
+test("a delete shows a toast once the button goes away", async () => {
+  deleteTransaction.mockResolvedValue({});
+  const notifications = await deleteThenHideButton();
+
+  expect(await notifications.findByText("Transaction deleted.")).toBeVisible();
+});
+
+test("a failed delete shows no toast when the button goes away", async () => {
+  deleteTransaction.mockResolvedValue({ serverError: "transactionNotFound" });
+  const notifications = await deleteThenHideButton();
+
+  expect(notifications.queryByText("Transaction deleted.")).not.toBeInTheDocument();
 });

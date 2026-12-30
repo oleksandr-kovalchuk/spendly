@@ -9,7 +9,6 @@ import { Button } from "@/shared/ui/button";
 
 type Status = "idle" | "pending" | "failed";
 
-// Icon only fits the phone top bar; a failure still shows its text
 export function SignOutButton({ isIconOnly = false }: { isIconOnly?: boolean }) {
   const t = useTranslations("Header");
   const locale = useLocale();
@@ -23,7 +22,7 @@ export function SignOutButton({ isIconOnly = false }: { isIconOnly?: boolean }) 
       return;
     }
 
-    // A full page load drops everything the previous user left in the client
+    // A full page load drops the user's client state
     window.location.assign(`/${locale}/sign-in`);
   }
 

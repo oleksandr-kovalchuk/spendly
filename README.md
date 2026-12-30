@@ -1,7 +1,7 @@
 # App
 
 - `pnpm dev`: the dev server
-- `pnpm test`: unit and component tests
+- `pnpm test`: unit, component and database tests; needs Docker running, and so does `git push`, whose hook runs them
 - `pnpm e2e`: Playwright tests with axe against the production build (run `pnpm build` first, and `pnpm exec playwright install chromium` once)
 - `pnpm build`, then `pnpm start`
 

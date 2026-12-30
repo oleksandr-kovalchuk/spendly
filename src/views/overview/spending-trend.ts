@@ -23,7 +23,7 @@ export function trendScopeOf(period: Period): Period {
   return period.type === "year" ? period : { type: "month", ...monthOf(period.from) };
 }
 
-// Against the same dates of the previous scope, so a month in progress compares fairly
+// The same dates, so a month in progress compares fairly
 export function comparisonOf(scope: Period, today: string) {
   if (today < scope.from) return undefined;
   const previous = stepPeriod(scope, -1);
@@ -33,7 +33,7 @@ export function comparisonOf(scope: Period, today: string) {
   const current = { from: scope.from, to: isPartial ? today : scope.to };
   const prefixLength = scope.type === "year" ? YEAR_KEY_LENGTH : MONTH_KEY_LENGTH;
   const sameDate = previous.from.slice(0, prefixLength) + current.to.slice(prefixLength);
-  // A date the earlier month lacks (the 31st, 29 February) becomes that month's last day
+  // The earlier month may lack the date (the 31st)
   const monthEnd = monthOf(sameDate).to;
 
   return {
@@ -69,7 +69,6 @@ export function spendingComparisonOf(
   };
 }
 
-// A bar opens its day, or its month in a year
 export function spendingBarsOf(scope: Period, shown: Period, spending: DayTotal[], today: string) {
   const amounts = new Map(spending.map(({ day, amountKopecks }) => [day, amountKopecks]));
   const isYear = scope.type === "year";

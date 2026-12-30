@@ -9,20 +9,19 @@ function clampToUnit(value: number) {
   return Math.min(Math.max(value, 0), 1);
 }
 
-// CSS variables, not state: no render on every pointer move
+// CSS variables, not state: no render per pointer move
 function tiltTo(card: HTMLElement, clientX: number, clientY: number) {
   const { left, top, width, height } = card.getBoundingClientRect();
   const x = clampToUnit((clientX - left) / width);
   const y = clampToUnit((clientY - top) / height);
   card.style.setProperty("--pointer-x", `${x * 100}%`);
   card.style.setProperty("--pointer-y", `${y * 100}%`);
-  // The side under the pointer sinks away from the viewer
   card.style.setProperty("--tilt-x", `${(0.5 - y) * 2 * MAX_TILT_DEG}deg`);
   card.style.setProperty("--tilt-y", `${(x - 0.5) * 2 * MAX_TILT_DEG}deg`);
   card.dataset.tilt = "";
 }
 
-// Keeps the pointer's place, so the glare fades out where it was
+// The pointer variables stay, so the glare fades out in place
 function release(card: HTMLElement) {
   delete card.dataset.tilt;
 }

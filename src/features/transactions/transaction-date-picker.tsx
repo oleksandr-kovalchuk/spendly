@@ -17,7 +17,7 @@ import { dayOf, localDateOf } from "./calendar-day";
 
 const CALENDAR_LOCALES: Record<Locale, CalendarLocale> = { en: enUS, uk };
 
-// The calendar and its date library load on the first open, so the shell's JS stays the same
+// Lazy, to keep the shell's JS small
 const Calendar = dynamic(() => import("@/shared/ui/calendar").then((mod) => mod.Calendar), {
   ssr: false,
   loading: () => <Skeleton className="h-80 w-72" />,
@@ -43,7 +43,7 @@ export function TransactionDatePicker({
   const [isOpen, setIsOpen] = useState(false);
   const selected = localDateOf(value);
 
-  // The calendar hands over local-midnight dates: their local day, read back as UTC, is the day
+  // The calendar gives local midnight; days are formatted in UTC
   function fullDateOf(date: Date) {
     return format.dateTime(utcDateOf(dayOf(date)), { timeZone: DAY_TIME_ZONE, dateStyle: "full" });
   }

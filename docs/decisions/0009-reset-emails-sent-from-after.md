@@ -4,7 +4,7 @@ Status: accepted
 
 ## Decision
 
-A password reset email gets an `email_outbox` row and is sent right away, in the same `after()` task that Better Auth's `backgroundTasks` handler runs. No cron job sends or retries outbox emails; a daily one only deletes rows older than a day. This deviates from rules.md, Server Actions and Mutations ("a job that must not be lost, such as an email, goes into an outbox table in the data change's transaction, and a cron job picks it up") and server.md, Background Jobs (retry with backoff).
+A password reset email gets an `email_outbox` row and is sent right away, in the same `after()` task that Better Auth's `backgroundTasks` handler runs. No cron job sends or retries outbox emails; a daily one only deletes rows older than a day. nextjs/rules.md, Server Actions and Mutations allows `after()` for an auth email the user can request again.
 
 ## Why
 

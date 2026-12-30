@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
-// Next leaves focus on the clicked link: focus the new screen on a path change, not a search one
+// Next leaves the focus on the clicked link
 export function ScreenMain({ className, children }: { className: string; children: ReactNode }) {
   const pathname = usePathname();
   const mainRef = useRef<HTMLElement>(null);

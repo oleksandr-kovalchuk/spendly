@@ -13,7 +13,6 @@ import {
 
 const NEW_PASSWORD = "a brand new password";
 
-// Sign-up alone doesn't sign in, so the browser stays signed out
 async function signUp(page: Page, email: string) {
   const response = await page.request.post("/api/auth/sign-up/email", {
     data: { email, password: PASSWORD, name: "" },
@@ -38,7 +37,7 @@ for (const locale of ["en", "uk"] as const) {
 
     await expect(page.getByRole("status")).toContainText(email);
     await expectNoViolations(page);
-    // The test server has no Resend key, so the email waits in the outbox
+    // Pending: the test server has no Resend key
     await expect.poll(() => resetEmailsFor(email)).toEqual([{ locale, status: "pending" }]);
 
     const unknown = newEmail(testInfo);

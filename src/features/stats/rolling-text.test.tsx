@@ -8,7 +8,7 @@ function strips(container: HTMLElement) {
   return [...container.querySelectorAll<HTMLElement>(".rolling-strip")];
 }
 
-// How far a strip is moved up, in lines: the digit it shows
+// In lines: the digit the strip shows
 function shift(strip: HTMLElement | undefined) {
   return strip?.style.translate.split(" ").at(1);
 }

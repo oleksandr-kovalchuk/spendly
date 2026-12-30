@@ -9,7 +9,6 @@ import { listTransactions } from "./transactions.dal";
 
 const { requestHeaders } = vi.hoisted(() => ({ requestHeaders: { current: new Headers() } }));
 vi.mock("next/headers", () => ({ headers: () => Promise.resolve(requestHeaders.current) }));
-vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 
 const RANGE = { from: "2026-03-01", to: "2026-03-31" };
 

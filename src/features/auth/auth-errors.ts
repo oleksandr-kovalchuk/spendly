@@ -14,7 +14,7 @@ export type GoogleError = "accountNotLinked" | "unknown";
 export type DeleteAccountError = "signInAgain" | "tooManyAttempts" | "unknown";
 
 const TOO_MANY_REQUESTS = 429;
-// The error codes Better Auth's OAuth callback adds to the sign-in page's URL
+// Better Auth's OAuth error codes in the sign-in URL
 const GOOGLE_ACCOUNT_NOT_LINKED = "account_not_linked";
 const GOOGLE_ACCESS_DENIED = "access_denied";
 
@@ -41,7 +41,7 @@ export function formErrorOf({ status, code }: AuthFailure): FormError {
   return "unknown";
 }
 
-// An account without a password can be deleted only with a session from the last day
+// Without a password, deletion needs a session from the last day
 export function deleteAccountErrorOf({ status, code }: AuthFailure): DeleteAccountError {
   if (status === TOO_MANY_REQUESTS) return "tooManyAttempts";
   if (code === "SESSION_EXPIRED") return "signInAgain";
@@ -49,7 +49,7 @@ export function deleteAccountErrorOf({ status, code }: AuthFailure): DeleteAccou
   return "unknown";
 }
 
-// Cancelling on Google's page is the user's choice, not an error to show
+// Cancelling on Google's page isn't an error
 export function googleErrorOf(code: string | undefined): GoogleError | undefined {
   if (code === undefined || code === GOOGLE_ACCESS_DENIED) return undefined;
   if (code === GOOGLE_ACCOUNT_NOT_LINKED) return "accountNotLinked";

@@ -98,7 +98,7 @@ test("switches the language and keeps the page", async ({ page }) => {
 test("shows the 404 page in the current language with a link home", async ({ page }) => {
   await page.goto("/uk/no-such-page");
 
-  // Only checkable here: a bare Playwright script (headless user agent) never sees this title
+  // A headless user agent never gets this title
   await expect(page).toHaveTitle("Сторінку не знайдено | Spendly");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Сторінку не знайдено");
   await page.getByRole("link", { name: "На головну" }).click();

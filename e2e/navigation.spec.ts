@@ -137,7 +137,6 @@ test("Tab reaches every control, and the bottom navigation covers none", async (
   const add = page.getByRole("button", { name: "Add a transaction" });
   await expect(add).toBeVisible();
 
-  // Phones float the bottom navigation over the screen, desktops the Add button in its corner
   const cover = await (isPhone(page) ? page.getByRole("navigation") : add).boundingBox();
   if (!cover) throw new Error("The floating control has no box");
   const reached: string[] = [];

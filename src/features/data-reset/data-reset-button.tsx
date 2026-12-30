@@ -38,7 +38,6 @@ export function DataResetButton({ kind }: { kind: Kind }) {
   const isDoneRef = useRef(false);
 
   function handleOpenChange(open: boolean) {
-    // A request in flight can't be cancelled, so the dialog stays until it ends
     if (isPending) return;
     setIsOpen(open);
     setHasFailed(false);
